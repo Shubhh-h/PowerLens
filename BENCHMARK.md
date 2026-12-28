@@ -1,3 +1,7 @@
+# PowerLens measurements
+
+The [0.1.3 benchmark](docs/benchmark-0.1.3.md) compares the final release against 0.1.2 and preserves an earlier three-version series using the same protocol. It includes separate NVIDIA checks. Earlier measurements are preserved below and in the [0.1.2 interface check](docs/ui-check.md). Compare releases within each session because shared libraries affect PSS.
+
 # Idle performance and NVIDIA observations · 0.1.1
 
 All measurements here are from one EndeavourOS laptop, kernel 7.3.10-arch1-1, Intel i5-11300H, Hyprland and hybrid graphics. The laptop was on AC. No power policy, brightness, driver, service or firmware setting was changed. No benchmark used the normal user database. The results do not measure energy consumption, battery life or long-term reliability.

@@ -1,0 +1,2385 @@
+{
+  "protocol": "Release GTK/WebKit processes under isolated X11. Temporary profiles. Overview, 10 s cadence, 13 s warm-up, 40 s steady state, seven PSS snapshots, power source AC.",
+  "matched": [
+    {
+      "round": "d",
+      "release": "0.1.3",
+      "sha256": "6457bf70ec930184a369ea998aa3c25d8e3279b5e1a86e07f3ca730f28ca4a5b",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483402,
+      "phase": "desktop",
+      "duration_s": 53.028,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "suspended",
+            5918389,
+            16508537
+          ],
+          "last": [
+            "active",
+            5970067,
+            16509887
+          ],
+          "checks": 112,
+          "active_checks": 108,
+          "verdict": "activity or state change"
+        }
+      },
+      "elapsed_s": 39.9997,
+      "ticks": [
+        7,
+        11,
+        0
+      ],
+      "core_pct": 0.45,
+      "pss_kib": [
+        160205,
+        159162,
+        161065,
+        160537,
+        160601,
+        160629,
+        160849
+      ],
+      "median_mib": 156.84,
+      "last_kib": [
+        55617,
+        85995,
+        19237
+      ],
+      "nvidia_fds": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "history_rows": 6,
+      "history_span_s": 50,
+      "ac": [
+        "1.0000"
+      ],
+      "machine_cpu_pct": 15.11
+    },
+    {
+      "round": "d",
+      "release": "0.1.2",
+      "sha256": "0d0d792296feb4af5f0a79fc85b6dca51613ba6985c15bc8b6d5cee71b4217e4",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483455,
+      "phase": "desktop",
+      "duration_s": 53.039,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            5970173,
+            16509887
+          ],
+          "last": [
+            "active",
+            6023211,
+            16509887
+          ],
+          "checks": 112,
+          "active_checks": 112,
+          "verdict": "activity or state change"
+        }
+      },
+      "elapsed_s": 40.0,
+      "ticks": [
+        4,
+        15,
+        0
+      ],
+      "core_pct": 0.475,
+      "pss_kib": [
+        180272,
+        179464,
+        182648,
+        187896,
+        187896,
+        184273,
+        182005
+      ],
+      "median_mib": 178.37,
+      "last_kib": [
+        58279,
+        104257,
+        19469
+      ],
+      "nvidia_fds": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "history_rows": 6,
+      "history_span_s": 50,
+      "ac": [
+        "1.0000"
+      ],
+      "machine_cpu_pct": 29.81
+    },
+    {
+      "round": "e",
+      "release": "0.1.2",
+      "sha256": "0d0d792296feb4af5f0a79fc85b6dca51613ba6985c15bc8b6d5cee71b4217e4",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483508,
+      "phase": "desktop",
+      "duration_s": 53.031,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6023361,
+            16509887
+          ],
+          "last": [
+            "active",
+            6076391,
+            16509887
+          ],
+          "checks": 112,
+          "active_checks": 112,
+          "verdict": "activity or state change"
+        }
+      },
+      "elapsed_s": 39.9999,
+      "ticks": [
+        4,
+        14,
+        0
+      ],
+      "core_pct": 0.45,
+      "pss_kib": [
+        186057,
+        185393,
+        186661,
+        190669,
+        190669,
+        187921,
+        188121
+      ],
+      "median_mib": 183.52,
+      "last_kib": [
+        57999,
+        110735,
+        19387
+      ],
+      "nvidia_fds": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "history_rows": 6,
+      "history_span_s": 50,
+      "ac": [
+        "1.0000"
+      ],
+      "machine_cpu_pct": 30.92
+    },
+    {
+      "round": "e",
+      "release": "0.1.3",
+      "sha256": "6457bf70ec930184a369ea998aa3c25d8e3279b5e1a86e07f3ca730f28ca4a5b",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483562,
+      "phase": "desktop",
+      "duration_s": 53.029,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6076505,
+            16509887
+          ],
+          "last": [
+            "active",
+            6129533,
+            16509887
+          ],
+          "checks": 112,
+          "active_checks": 112,
+          "verdict": "activity or state change"
+        }
+      },
+      "elapsed_s": 40.0,
+      "ticks": [
+        5,
+        10,
+        0
+      ],
+      "core_pct": 0.375,
+      "pss_kib": [
+        165529,
+        165029,
+        165741,
+        165301,
+        165217,
+        165217,
+        165433
+      ],
+      "median_mib": 161.43,
+      "last_kib": [
+        57376,
+        88685,
+        19372
+      ],
+      "nvidia_fds": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "history_rows": 6,
+      "history_span_s": 50,
+      "ac": [
+        "1.0000"
+      ],
+      "machine_cpu_pct": 20.02
+    },
+    {
+      "round": "f",
+      "release": "0.1.3",
+      "sha256": "6457bf70ec930184a369ea998aa3c25d8e3279b5e1a86e07f3ca730f28ca4a5b",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483615,
+      "phase": "desktop",
+      "duration_s": 53.027,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6129635,
+            16509887
+          ],
+          "last": [
+            "active",
+            6182662,
+            16509887
+          ],
+          "checks": 112,
+          "active_checks": 112,
+          "verdict": "activity or state change"
+        }
+      },
+      "elapsed_s": 39.9999,
+      "ticks": [
+        4,
+        9,
+        0
+      ],
+      "core_pct": 0.325,
+      "pss_kib": [
+        160453,
+        160029,
+        160657,
+        160093,
+        160133,
+        160241,
+        160369
+      ],
+      "median_mib": 156.49,
+      "last_kib": [
+        55566,
+        85349,
+        19454
+      ],
+      "nvidia_fds": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "history_rows": 6,
+      "history_span_s": 50,
+      "ac": [
+        "1.0000"
+      ],
+      "machine_cpu_pct": 18.93
+    },
+    {
+      "round": "f",
+      "release": "0.1.2",
+      "sha256": "0d0d792296feb4af5f0a79fc85b6dca51613ba6985c15bc8b6d5cee71b4217e4",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483668,
+      "phase": "desktop",
+      "duration_s": 53.072,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6182775,
+            16509887
+          ],
+          "last": [
+            "active",
+            6235845,
+            16509887
+          ],
+          "checks": 112,
+          "active_checks": 112,
+          "verdict": "activity or state change"
+        }
+      },
+      "elapsed_s": 40.0006,
+      "ticks": [
+        5,
+        15,
+        0
+      ],
+      "core_pct": 0.5,
+      "pss_kib": [
+        184869,
+        183612,
+        186020,
+        190923,
+        190928,
+        187192,
+        188376
+      ],
+      "median_mib": 182.8,
+      "last_kib": [
+        59907,
+        108930,
+        19539
+      ],
+      "nvidia_fds": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "history_rows": 6,
+      "history_span_s": 50,
+      "ac": [
+        "1.0000"
+      ],
+      "machine_cpu_pct": 26.77
+    }
+  ],
+  "candidate_series": {
+    "protocol": "Release GTK/WebKit processes under isolated X11. Temporary profiles. Overview, 10 s cadence, 13 s warm-up, 40 s steady state, seven PSS snapshots, power source AC.",
+    "app_closed": [
+      {
+        "sha256": "0d0d792296feb4af5f0a79fc85b6dca51613ba6985c15bc8b6d5cee71b4217e4",
+        "hz": 100,
+        "kernel": "7.3.10-arch1-1",
+        "started": 1798482512
+      },
+      {
+        "phase": "control",
+        "duration_s": 35.0,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "active",
+              5742196,
+              15794941
+            ],
+            "last": [
+              "active",
+              5777196,
+              15794941
+            ],
+            "checks": 72,
+            "active_checks": 72,
+            "verdict": "activity or state change"
+          }
+        }
+      }
+    ],
+    "matched": [
+      {
+        "round": "a",
+        "release": "0.1.2",
+        "sha256": "0d0d792296feb4af5f0a79fc85b6dca51613ba6985c15bc8b6d5cee71b4217e4",
+        "hz": 100,
+        "kernel": "7.3.10-arch1-1",
+        "started": 1798482588,
+        "phase": "desktop",
+        "duration_s": 53.027,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5811299,
+              15801711
+            ],
+            "last": [
+              "suspended",
+              5811299,
+              15854737
+            ],
+            "checks": 112,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        },
+        "elapsed_s": 39.9997,
+        "ticks": [
+          4,
+          12,
+          0
+        ],
+        "core_pct": 0.4,
+        "pss_kib": [
+          223577,
+          222425,
+          222673,
+          226897,
+          226909,
+          220133,
+          220641
+        ],
+        "median_mib": 217.45,
+        "last_kib": [
+          72095,
+          115858,
+          32688
+        ],
+        "nvidia_fds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "history_rows": 6,
+        "history_span_s": 50,
+        "ac": [
+          "1.0000"
+        ],
+        "machine_cpu_pct": 11.69
+      },
+      {
+        "round": "a",
+        "release": "0.1.3",
+        "sha256": "3b5e8d3a95c0f75433bb91da4eb6a1ac923bd873d6f728bbdf40efd70c2079a0",
+        "hz": 100,
+        "kernel": "7.3.10-arch1-1",
+        "started": 1798482641,
+        "phase": "desktop",
+        "duration_s": 53.026,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5811299,
+              15854828
+            ],
+            "last": [
+              "suspended",
+              5811299,
+              15907853
+            ],
+            "checks": 112,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        },
+        "elapsed_s": 40.0,
+        "ticks": [
+          6,
+          11,
+          0
+        ],
+        "core_pct": 0.425,
+        "pss_kib": [
+          157035,
+          156587,
+          157211,
+          156891,
+          156759,
+          156803,
+          157115
+        ],
+        "median_mib": 153.21,
+        "last_kib": [
+          57023,
+          81269,
+          18823
+        ],
+        "nvidia_fds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "history_rows": 6,
+        "history_span_s": 50,
+        "ac": [
+          "1.0000"
+        ],
+        "machine_cpu_pct": 13.22
+      },
+      {
+        "round": "a",
+        "release": "0.1.1",
+        "sha256": "68523809869f94119c5b46648af746efb24776f177882e9294933b93ec79aeee",
+        "hz": 100,
+        "kernel": "7.3.10-arch1-1",
+        "started": 1798482695,
+        "phase": "desktop",
+        "duration_s": 53.026,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5811299,
+              15907958
+            ],
+            "last": [
+              "suspended",
+              5811299,
+              15960983
+            ],
+            "checks": 112,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        },
+        "elapsed_s": 39.9995,
+        "ticks": [
+          5,
+          9,
+          0
+        ],
+        "core_pct": 0.35,
+        "pss_kib": [
+          203411,
+          202743,
+          201167,
+          203663,
+          203650,
+          201546,
+          204595
+        ],
+        "median_mib": 198.64,
+        "last_kib": [
+          68799,
+          103095,
+          32701
+        ],
+        "nvidia_fds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "history_rows": 6,
+        "history_span_s": 50,
+        "ac": [
+          "1.0000"
+        ],
+        "machine_cpu_pct": 13.03
+      },
+      {
+        "round": "b",
+        "release": "0.1.3",
+        "sha256": "3b5e8d3a95c0f75433bb91da4eb6a1ac923bd873d6f728bbdf40efd70c2079a0",
+        "hz": 100,
+        "kernel": "7.3.10-arch1-1",
+        "started": 1798482748,
+        "phase": "desktop",
+        "duration_s": 53.036,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5811299,
+              15961108
+            ],
+            "last": [
+              "active",
+              5814171,
+              16011272
+            ],
+            "checks": 112,
+            "active_checks": 7,
+            "verdict": "activity or state change"
+          }
+        },
+        "elapsed_s": 40.0002,
+        "ticks": [
+          5,
+          12,
+          0
+        ],
+        "core_pct": 0.425,
+        "pss_kib": [
+          157130,
+          156835,
+          157283,
+          156963,
+          156827,
+          156843,
+          159404
+        ],
+        "median_mib": 153.28,
+        "last_kib": [
+          59410,
+          81067,
+          18927
+        ],
+        "nvidia_fds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "history_rows": 6,
+        "history_span_s": 50,
+        "ac": [
+          "1.0000"
+        ],
+        "machine_cpu_pct": 9.53
+      },
+      {
+        "round": "b",
+        "release": "0.1.1",
+        "sha256": "68523809869f94119c5b46648af746efb24776f177882e9294933b93ec79aeee",
+        "hz": 100,
+        "kernel": "7.3.10-arch1-1",
+        "started": 1798482801,
+        "phase": "desktop",
+        "duration_s": 53.037,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "active",
+              5814266,
+              16011272
+            ],
+            "last": [
+              "suspended",
+              5832706,
+              16045868
+            ],
+            "checks": 112,
+            "active_checks": 36,
+            "verdict": "activity or state change"
+          }
+        },
+        "elapsed_s": 39.9997,
+        "ticks": [
+          6,
+          12,
+          0
+        ],
+        "core_pct": 0.45,
+        "pss_kib": [
+          210956,
+          210276,
+          209100,
+          211108,
+          211110,
+          208645,
+          212341
+        ],
+        "median_mib": 206.01,
+        "last_kib": [
+          71056,
+          108847,
+          32438
+        ],
+        "nvidia_fds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "history_rows": 6,
+        "history_span_s": 50,
+        "ac": [
+          "1.0000"
+        ],
+        "machine_cpu_pct": 16.64
+      },
+      {
+        "round": "b",
+        "release": "0.1.2",
+        "sha256": "0d0d792296feb4af5f0a79fc85b6dca51613ba6985c15bc8b6d5cee71b4217e4",
+        "hz": 100,
+        "kernel": "7.3.10-arch1-1",
+        "started": 1798482854,
+        "phase": "desktop",
+        "duration_s": 53.032,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5832706,
+              16045979
+            ],
+            "last": [
+              "suspended",
+              5832706,
+              16099011
+            ],
+            "checks": 112,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        },
+        "elapsed_s": 39.9998,
+        "ticks": [
+          5,
+          14,
+          0
+        ],
+        "core_pct": 0.475,
+        "pss_kib": [
+          222185,
+          221269,
+          224677,
+          228356,
+          228356,
+          223032,
+          222844
+        ],
+        "median_mib": 217.8,
+        "last_kib": [
+          72726,
+          117733,
+          32385
+        ],
+        "nvidia_fds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "history_rows": 6,
+        "history_span_s": 50,
+        "ac": [
+          "1.0000"
+        ],
+        "machine_cpu_pct": 15.7
+      },
+      {
+        "round": "c",
+        "release": "0.1.1",
+        "sha256": "68523809869f94119c5b46648af746efb24776f177882e9294933b93ec79aeee",
+        "hz": 100,
+        "kernel": "7.3.10-arch1-1",
+        "started": 1798482907,
+        "phase": "desktop",
+        "duration_s": 53.034,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5832706,
+              16099112
+            ],
+            "last": [
+              "suspended",
+              5854088,
+              16130763
+            ],
+            "checks": 112,
+            "active_checks": 42,
+            "verdict": "activity or state change"
+          }
+        },
+        "elapsed_s": 40.0,
+        "ticks": [
+          6,
+          13,
+          0
+        ],
+        "core_pct": 0.475,
+        "pss_kib": [
+          210990,
+          210285,
+          206374,
+          208858,
+          208856,
+          207475,
+          209079
+        ],
+        "median_mib": 203.96,
+        "last_kib": [
+          70055,
+          106776,
+          32248
+        ],
+        "nvidia_fds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "history_rows": 6,
+        "history_span_s": 50,
+        "ac": [
+          "1.0000"
+        ],
+        "machine_cpu_pct": 12.44
+      },
+      {
+        "round": "c",
+        "release": "0.1.2",
+        "sha256": "0d0d792296feb4af5f0a79fc85b6dca51613ba6985c15bc8b6d5cee71b4217e4",
+        "hz": 100,
+        "kernel": "7.3.10-arch1-1",
+        "started": 1798482960,
+        "phase": "desktop",
+        "duration_s": 53.038,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5854088,
+              16130840
+            ],
+            "last": [
+              "active",
+              5856059,
+              16181907
+            ],
+            "checks": 112,
+            "active_checks": 5,
+            "verdict": "activity or state change"
+          }
+        },
+        "elapsed_s": 39.9999,
+        "ticks": [
+          5,
+          15,
+          0
+        ],
+        "core_pct": 0.5,
+        "pss_kib": [
+          215538,
+          214598,
+          220043,
+          222902,
+          222903,
+          218411,
+          219508
+        ],
+        "median_mib": 214.36,
+        "last_kib": [
+          72883,
+          114208,
+          32417
+        ],
+        "nvidia_fds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "history_rows": 6,
+        "history_span_s": 50,
+        "ac": [
+          "1.0000"
+        ],
+        "machine_cpu_pct": 19.16
+      },
+      {
+        "round": "c",
+        "release": "0.1.3",
+        "sha256": "3b5e8d3a95c0f75433bb91da4eb6a1ac923bd873d6f728bbdf40efd70c2079a0",
+        "hz": 100,
+        "kernel": "7.3.10-arch1-1",
+        "started": 1798483013,
+        "phase": "desktop",
+        "duration_s": 53.033,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "active",
+              5856157,
+              16181907
+            ],
+            "last": [
+              "suspended",
+              5896864,
+              16194232
+            ],
+            "checks": 112,
+            "active_checks": 80,
+            "verdict": "activity or state change"
+          }
+        },
+        "elapsed_s": 40.0,
+        "ticks": [
+          5,
+          13,
+          0
+        ],
+        "core_pct": 0.45,
+        "pss_kib": [
+          156247,
+          155911,
+          156075,
+          155849,
+          154953,
+          155614,
+          155318
+        ],
+        "median_mib": 152.2,
+        "last_kib": [
+          55639,
+          81117,
+          18562
+        ],
+        "nvidia_fds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "history_rows": 6,
+        "history_span_s": 50,
+        "ac": [
+          "1.0000"
+        ],
+        "machine_cpu_pct": 13.12
+      }
+    ],
+    "gpuwindows": [
+      {
+        "sha256": "3b5e8d3a95c0f75433bb91da4eb6a1ac923bd873d6f728bbdf40efd70c2079a0",
+        "hz": 100,
+        "kernel": "7.3.10-arch1-1",
+        "started": 1798483073
+      },
+      {
+        "phase": "preflight",
+        "duration_s": 3.001,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5896864,
+              16200809
+            ],
+            "last": [
+              "suspended",
+              5896864,
+              16203809
+            ],
+            "checks": 8,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        }
+      },
+      {
+        "phase": "control",
+        "duration_s": 20.001,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5896864,
+              16203811
+            ],
+            "last": [
+              "suspended",
+              5896864,
+              16223810
+            ],
+            "checks": 42,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        }
+      }
+    ],
+    "windows": [
+      {
+        "sha256": "3b5e8d3a95c0f75433bb91da4eb6a1ac923bd873d6f728bbdf40efd70c2079a0",
+        "hz": 100,
+        "kernel": "7.3.10-arch1-1",
+        "started": 1798483073
+      },
+      {
+        "phase": "preflight",
+        "duration_s": 3.001,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5896864,
+              16200809
+            ],
+            "last": [
+              "suspended",
+              5896864,
+              16203809
+            ],
+            "checks": 8,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        }
+      },
+      {
+        "phase": "control",
+        "duration_s": 20.001,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5896864,
+              16203811
+            ],
+            "last": [
+              "suspended",
+              5896864,
+              16223810
+            ],
+            "checks": 42,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        }
+      },
+      {
+        "phase": "desktop",
+        "duration_s": 33.044,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5896864,
+              16223817
+            ],
+            "last": [
+              "suspended",
+              5896864,
+              16256858
+            ],
+            "checks": 70,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        },
+        "elapsed_s": 20.0002,
+        "ticks": [
+          4,
+          6,
+          0
+        ],
+        "core_pct": 0.5,
+        "pss_kib": [
+          155925,
+          155618,
+          155618,
+          156302,
+          156066,
+          156066,
+          155833
+        ],
+        "median_mib": 152.27,
+        "last_kib": [
+          56066,
+          81174,
+          18593
+        ],
+        "nvidia_fds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "history_rows": 4,
+        "history_span_s": 30,
+        "ac": [
+          "1.0000"
+        ],
+        "machine_cpu_pct": 7.8
+      },
+      {
+        "phase": "control",
+        "duration_s": 20.001,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5896864,
+              16256867
+            ],
+            "last": [
+              "suspended",
+              5896864,
+              16276866
+            ],
+            "checks": 42,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        }
+      },
+      {
+        "phase": "recorder",
+        "duration_s": 33.003,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5896864,
+              16276871
+            ],
+            "last": [
+              "active",
+              5916380,
+              16290356
+            ],
+            "checks": 70,
+            "active_checks": 41,
+            "verdict": "activity or state change"
+          }
+        },
+        "elapsed_s": 20.0,
+        "ticks": [
+          1
+        ],
+        "core_pct": 0.05,
+        "pss_kib": [
+          16695,
+          16644,
+          16594,
+          16648,
+          16648,
+          16648,
+          16648
+        ],
+        "median_mib": 16.26,
+        "last_kib": [
+          16648
+        ],
+        "nvidia_fds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "history_rows": 4,
+        "history_span_s": 30,
+        "ac": [
+          "1.0000"
+        ],
+        "machine_cpu_pct": 18.21
+      },
+      {
+        "phase": "control",
+        "duration_s": 20.0,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "active",
+              5916385,
+              16290356
+            ],
+            "last": [
+              "suspended",
+              5918389,
+              16308351
+            ],
+            "checks": 42,
+            "active_checks": 3,
+            "verdict": "activity or state change"
+          }
+        }
+      }
+    ],
+    "trace": [
+      {
+        "phase": "trace --benchmark",
+        "duration_s": 1.666,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5918389,
+              16308421
+            ],
+            "last": [
+              "suspended",
+              5918389,
+              16310086
+            ],
+            "checks": 5,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        },
+        "hits": {
+          "nvidia_device_events": 0,
+          "nvidia_ioctl_events": 0,
+          "dri_device_events": 0,
+          "nvidia_proc_events": 0,
+          "pci_enabled": 0,
+          "openat": 15383,
+          "pci_class": 30,
+          "pci_vendor": 30,
+          "pci_device": 30,
+          "pci_runtime_status": 30,
+          "pci_runtime_active_time": 30,
+          "pci_runtime_suspended_time": 30
+        }
+      },
+      {
+        "phase": "trace --benchmark-full",
+        "duration_s": 5.803,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5918389,
+              16310087
+            ],
+            "last": [
+              "suspended",
+              5918389,
+              16315889
+            ],
+            "checks": 13,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        },
+        "hits": {
+          "nvidia_device_events": 0,
+          "nvidia_ioctl_events": 0,
+          "dri_device_events": 0,
+          "nvidia_proc_events": 0,
+          "pci_enabled": 0,
+          "openat": 36411,
+          "pci_class": 30,
+          "pci_vendor": 30,
+          "pci_device": 30,
+          "pci_runtime_status": 30,
+          "pci_runtime_active_time": 30,
+          "pci_runtime_suspended_time": 30,
+          "pci_drm": 30
+        }
+      },
+      {
+        "phase": "trace desktop",
+        "duration_s": 67.018,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5918389,
+              16315890
+            ],
+            "last": [
+              "suspended",
+              5918389,
+              16382907
+            ],
+            "checks": 135,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        },
+        "hits": {
+          "nvidia_device_events": 3,
+          "nvidia_ioctl_events": 2,
+          "dri_device_events": 18,
+          "nvidia_proc_events": 0,
+          "pci_enabled": 0,
+          "openat": 4894,
+          "pci_other": 21,
+          "pci_vendor": 13,
+          "pci_device": 13,
+          "pci_class": 7,
+          "pci_runtime_status": 7,
+          "pci_runtime_active_time": 7,
+          "pci_runtime_suspended_time": 7
+        }
+      }
+    ],
+    "note": "The 0.1.3 candidate in rounds a–c predates WEBKIT_FORCE_VBLANK_TIMER. It is not the final executable. The 0.1.2 and 0.1.1 hashes are unchanged.",
+    "timer_trials": {
+      "test-native-timer": {
+        "phase": "diagnose",
+        "duration_s": 6.024,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5918389,
+              16460485
+            ],
+            "last": [
+              "suspended",
+              5918389,
+              16466508
+            ],
+            "checks": 2,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        },
+        "display": "Hyprland",
+        "purpose": "Startup only, candidate with WEBKIT_FORCE_VBLANK_TIMER=1 supplied at launch. PM endpoints only."
+      },
+      "force-timer": {
+        "phase": "diagnose",
+        "duration_s": 6.025,
+        "gpu": {
+          "0000:01:00.0": {
+            "first": [
+              "suspended",
+              5918389,
+              16416093
+            ],
+            "last": [
+              "suspended",
+              5918389,
+              16422117
+            ],
+            "checks": 2,
+            "active_checks": 0,
+            "verdict": "no observed wake"
+          }
+        },
+        "display": "isolated X11",
+        "purpose": "Startup only, candidate with WEBKIT_FORCE_VBLANK_TIMER=1 supplied at launch. PM endpoints only."
+      }
+    }
+  },
+  "trace2": [
+    {
+      "phase": "trace --benchmark",
+      "duration_s": 2.063,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6292907,
+            16509887
+          ],
+          "last": [
+            "active",
+            6294969,
+            16509887
+          ],
+          "checks": 6,
+          "active_checks": 6,
+          "verdict": "activity or state change"
+        }
+      },
+      "hits": {
+        "nvidia_device_events": 0,
+        "nvidia_ioctl_events": 0,
+        "dri_device_events": 0,
+        "nvidia_proc_events": 0,
+        "pci_enabled": 0,
+        "openat": 15696,
+        "pci_class": 30,
+        "pci_vendor": 30,
+        "pci_device": 30,
+        "pci_runtime_status": 30,
+        "pci_runtime_active_time": 30,
+        "pci_runtime_suspended_time": 30,
+        "pci_drm": 30,
+        "pci_other": 30
+      }
+    },
+    {
+      "phase": "trace --benchmark-full",
+      "duration_s": 6.895,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6294971,
+            16509887
+          ],
+          "last": [
+            "active",
+            6301864,
+            16509887
+          ],
+          "checks": 15,
+          "active_checks": 15,
+          "verdict": "activity or state change"
+        }
+      },
+      "hits": {
+        "nvidia_device_events": 0,
+        "nvidia_ioctl_events": 0,
+        "dri_device_events": 0,
+        "nvidia_proc_events": 0,
+        "pci_enabled": 0,
+        "openat": 36753,
+        "pci_class": 30,
+        "pci_vendor": 30,
+        "pci_device": 30,
+        "pci_runtime_status": 30,
+        "pci_runtime_active_time": 30,
+        "pci_runtime_suspended_time": 30,
+        "pci_drm": 30,
+        "pci_other": 30
+      }
+    },
+    {
+      "phase": "trace desktop",
+      "duration_s": 77.026,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6301865,
+            16509887
+          ],
+          "last": [
+            "active",
+            6378890,
+            16509887
+          ],
+          "checks": 155,
+          "active_checks": 155,
+          "verdict": "activity or state change"
+        }
+      },
+      "hits": {
+        "nvidia_device_events": 0,
+        "nvidia_ioctl_events": 0,
+        "dri_device_events": 0,
+        "nvidia_proc_events": 0,
+        "pci_enabled": 0,
+        "openat": 6769,
+        "pci_other": 21,
+        "pci_vendor": 13,
+        "pci_device": 13,
+        "pci_class": 9,
+        "pci_runtime_status": 9,
+        "pci_runtime_active_time": 9,
+        "pci_runtime_suspended_time": 9,
+        "pci_drm": 9
+      }
+    }
+  ],
+  "collect-2": [
+    {
+      "sha256": "0d0d792296feb4af5f0a79fc85b6dca51613ba6985c15bc8b6d5cee71b4217e4",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483864
+    },
+    {
+      "phase": "--benchmark",
+      "duration_s": 0.356,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6379209,
+            16509887
+          ],
+          "last": [
+            "active",
+            6379563,
+            16509887
+          ],
+          "checks": 2,
+          "active_checks": 2,
+          "verdict": "activity or state change"
+        }
+      },
+      "reported": "30 scans in 291.775476ms",
+      "cpu_ms": 297.41
+    },
+    {
+      "phase": "--benchmark-full",
+      "duration_s": 0.96,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6379565,
+            16509887
+          ],
+          "last": [
+            "active",
+            6380522,
+            16509887
+          ],
+          "checks": 2,
+          "active_checks": 2,
+          "verdict": "activity or state change"
+        }
+      },
+      "reported": "30 scans in 884.707343ms",
+      "cpu_ms": 912.88
+    },
+    {
+      "sha256": "0d0d792296feb4af5f0a79fc85b6dca51613ba6985c15bc8b6d5cee71b4217e4",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483868
+    },
+    {
+      "phase": "--benchmark",
+      "duration_s": 0.251,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6383152,
+            16509887
+          ],
+          "last": [
+            "active",
+            6383402,
+            16509887
+          ],
+          "checks": 2,
+          "active_checks": 2,
+          "verdict": "activity or state change"
+        }
+      },
+      "reported": "30 scans in 193.054889ms",
+      "cpu_ms": 237.39
+    },
+    {
+      "phase": "--benchmark-full",
+      "duration_s": 0.936,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6383403,
+            16509887
+          ],
+          "last": [
+            "active",
+            6384338,
+            16509887
+          ],
+          "checks": 2,
+          "active_checks": 2,
+          "verdict": "activity or state change"
+        }
+      },
+      "reported": "30 scans in 877.274345ms",
+      "cpu_ms": 897.93
+    },
+    {
+      "sha256": "0d0d792296feb4af5f0a79fc85b6dca51613ba6985c15bc8b6d5cee71b4217e4",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483870
+    },
+    {
+      "phase": "--benchmark",
+      "duration_s": 0.331,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6384463,
+            16509887
+          ],
+          "last": [
+            "active",
+            6384793,
+            16509887
+          ],
+          "checks": 2,
+          "active_checks": 2,
+          "verdict": "activity or state change"
+        }
+      },
+      "reported": "30 scans in 266.355074ms",
+      "cpu_ms": 269.53
+    },
+    {
+      "phase": "--benchmark-full",
+      "duration_s": 0.903,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6384794,
+            16509887
+          ],
+          "last": [
+            "active",
+            6385696,
+            16509887
+          ],
+          "checks": 2,
+          "active_checks": 2,
+          "verdict": "activity or state change"
+        }
+      },
+      "reported": "30 scans in 840.760629ms",
+      "cpu_ms": 869.42
+    }
+  ],
+  "collect-3": [
+    {
+      "sha256": "6457bf70ec930184a369ea998aa3c25d8e3279b5e1a86e07f3ca730f28ca4a5b",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483866
+    },
+    {
+      "phase": "--benchmark",
+      "duration_s": 0.294,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6380667,
+            16509887
+          ],
+          "last": [
+            "active",
+            6380959,
+            16509887
+          ],
+          "checks": 2,
+          "active_checks": 2,
+          "verdict": "activity or state change"
+        }
+      },
+      "reported": "30 scans in 226.491697ms",
+      "cpu_ms": 278.53
+    },
+    {
+      "phase": "--benchmark-full",
+      "duration_s": 0.896,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6380960,
+            16509887
+          ],
+          "last": [
+            "active",
+            6381855,
+            16509887
+          ],
+          "checks": 2,
+          "active_checks": 2,
+          "verdict": "activity or state change"
+        }
+      },
+      "reported": "30 scans in 839.683242ms",
+      "cpu_ms": 812.01
+    },
+    {
+      "sha256": "6457bf70ec930184a369ea998aa3c25d8e3279b5e1a86e07f3ca730f28ca4a5b",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483867
+    },
+    {
+      "phase": "--benchmark",
+      "duration_s": 0.297,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6381978,
+            16509887
+          ],
+          "last": [
+            "active",
+            6382274,
+            16509887
+          ],
+          "checks": 2,
+          "active_checks": 2,
+          "verdict": "activity or state change"
+        }
+      },
+      "reported": "30 scans in 220.33194ms",
+      "cpu_ms": 280.82
+    },
+    {
+      "phase": "--benchmark-full",
+      "duration_s": 0.761,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6382275,
+            16509887
+          ],
+          "last": [
+            "active",
+            6383035,
+            16509887
+          ],
+          "checks": 2,
+          "active_checks": 2,
+          "verdict": "activity or state change"
+        }
+      },
+      "reported": "30 scans in 709.222007ms",
+      "cpu_ms": 715.4
+    },
+    {
+      "sha256": "6457bf70ec930184a369ea998aa3c25d8e3279b5e1a86e07f3ca730f28ca4a5b",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483871
+    },
+    {
+      "phase": "--benchmark",
+      "duration_s": 0.269,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6385817,
+            16509887
+          ],
+          "last": [
+            "active",
+            6386085,
+            16509887
+          ],
+          "checks": 2,
+          "active_checks": 2,
+          "verdict": "activity or state change"
+        }
+      },
+      "reported": "30 scans in 208.46199ms",
+      "cpu_ms": 253.47
+    },
+    {
+      "phase": "--benchmark-full",
+      "duration_s": 0.91,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6386086,
+            16509887
+          ],
+          "last": [
+            "active",
+            6386995,
+            16509887
+          ],
+          "checks": 2,
+          "active_checks": 2,
+          "verdict": "activity or state change"
+        }
+      },
+      "reported": "30 scans in 850.162398ms",
+      "cpu_ms": 857.32
+    }
+  ],
+  "native": [
+    {
+      "phase": "Hyprland before launch",
+      "duration_s": 15.0,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6521531,
+            16509887
+          ],
+          "last": [
+            "active",
+            6536530,
+            16509887
+          ],
+          "checks": 32,
+          "active_checks": 32,
+          "verdict": "activity or state change"
+        }
+      }
+    },
+    {
+      "phase": "Hyprland desktop",
+      "duration_s": 73.076,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6536545,
+            16509887
+          ],
+          "last": [
+            "active",
+            6609620,
+            16509887
+          ],
+          "checks": 148,
+          "active_checks": 148,
+          "verdict": "activity or state change"
+        }
+      },
+      "sha256": "6457bf70ec930184a369ea998aa3c25d8e3279b5e1a86e07f3ca730f28ca4a5b",
+      "elapsed_s": 60.0,
+      "stable_tree": true,
+      "ticks": [
+        363,
+        367,
+        0
+      ],
+      "core_pct": 12.1667,
+      "pss_kib": [
+        193064,
+        196182,
+        197344,
+        198557,
+        199819,
+        199943,
+        199671
+      ],
+      "median_mib": 193.9,
+      "nvidia_fds": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "history_age_s": 3
+    }
+  ],
+  "trace-native": [
+    {
+      "phase": "trace --benchmark",
+      "duration_s": 3.52,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6641997,
+            16509887
+          ],
+          "last": [
+            "active",
+            6645515,
+            16509887
+          ],
+          "checks": 9,
+          "active_checks": 9,
+          "verdict": "activity or state change"
+        }
+      },
+      "hits": {
+        "nvidia_device_events": 0,
+        "nvidia_ioctl_events": 0,
+        "dri_device_events": 0,
+        "nvidia_proc_events": 0,
+        "pci_enabled": 0,
+        "openat": 15364,
+        "pci_class": 30,
+        "pci_vendor": 30,
+        "pci_device": 30,
+        "pci_runtime_status": 30,
+        "pci_runtime_active_time": 30,
+        "pci_runtime_suspended_time": 30,
+        "pci_drm": 30,
+        "pci_other": 30
+      }
+    },
+    {
+      "phase": "trace --benchmark-full",
+      "duration_s": 9.439,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6645516,
+            16509887
+          ],
+          "last": [
+            "active",
+            6654954,
+            16509887
+          ],
+          "checks": 20,
+          "active_checks": 20,
+          "verdict": "activity or state change"
+        }
+      },
+      "hits": {
+        "nvidia_device_events": 0,
+        "nvidia_ioctl_events": 0,
+        "dri_device_events": 0,
+        "nvidia_proc_events": 0,
+        "pci_enabled": 0,
+        "openat": 35622,
+        "pci_class": 30,
+        "pci_vendor": 30,
+        "pci_device": 30,
+        "pci_runtime_status": 30,
+        "pci_runtime_active_time": 30,
+        "pci_runtime_suspended_time": 30,
+        "pci_drm": 30,
+        "pci_other": 30
+      }
+    },
+    {
+      "phase": "trace desktop",
+      "duration_s": 23.031,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6654956,
+            16509887
+          ],
+          "last": [
+            "active",
+            6677985,
+            16509887
+          ],
+          "checks": 48,
+          "active_checks": 48,
+          "verdict": "activity or state change"
+        }
+      },
+      "hits": {
+        "nvidia_device_events": 0,
+        "nvidia_ioctl_events": 0,
+        "dri_device_events": 154,
+        "nvidia_proc_events": 0,
+        "pci_enabled": 0,
+        "openat": 3350,
+        "pci_other": 83,
+        "pci_vendor": 27,
+        "pci_device": 27,
+        "pci_class": 3,
+        "pci_runtime_status": 3,
+        "pci_runtime_active_time": 3,
+        "pci_runtime_suspended_time": 3,
+        "pci_drm": 3
+      }
+    }
+  ],
+  "appimage-smoke": [
+    {
+      "sha256": "eb0b254ac0dae6543e6dd7cd02e1baf40a060de95b927313122d6b46323c00aa",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483957
+    },
+    {
+      "phase": "desktop",
+      "duration_s": 23.035,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6471446,
+            16509887
+          ],
+          "last": [
+            "active",
+            6494480,
+            16509887
+          ],
+          "checks": 52,
+          "active_checks": 52,
+          "verdict": "activity or state change"
+        }
+      },
+      "elapsed_s": 9.9995,
+      "ticks": [
+        0,
+        3,
+        0
+      ],
+      "core_pct": 0.3,
+      "pss_kib": [
+        195535,
+        195535,
+        195027,
+        195027,
+        195027,
+        195891,
+        195891
+      ],
+      "median_mib": 190.95,
+      "last_kib": [
+        69737,
+        98004,
+        28150
+      ],
+      "nvidia_fds": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "history_rows": 3,
+      "history_span_s": 20,
+      "ac": [
+        "1.0000"
+      ],
+      "machine_cpu_pct": 31.09
+    }
+  ],
+  "debian-smoke": [
+    {
+      "sha256": "63c2977c4d40e2ccefba57104dbb0b5ba7be1eee993b30e35c39750a01fb6e80",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483933
+    },
+    {
+      "phase": "desktop",
+      "duration_s": 23.036,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6448288,
+            16509887
+          ],
+          "last": [
+            "active",
+            6471324,
+            16509887
+          ],
+          "checks": 52,
+          "active_checks": 52,
+          "verdict": "activity or state change"
+        }
+      },
+      "elapsed_s": 10.0,
+      "ticks": [
+        1,
+        2,
+        0
+      ],
+      "core_pct": 0.3,
+      "pss_kib": [
+        160273,
+        160276,
+        159980,
+        159982,
+        159982,
+        160822,
+        160822
+      ],
+      "median_mib": 156.52,
+      "last_kib": [
+        55293,
+        86345,
+        19184
+      ],
+      "nvidia_fds": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "history_rows": 3,
+      "history_span_s": 20,
+      "ac": [
+        "1.0000"
+      ],
+      "machine_cpu_pct": 21.92
+    }
+  ],
+  "arch-smoke": [
+    {
+      "sha256": "549ff8ca4dd74e1c4090a944ea990f4a5bd565453cdcf21cb3a4bb3bfe818f69",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483980
+    },
+    {
+      "phase": "desktop",
+      "duration_s": 23.037,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6494623,
+            16509887
+          ],
+          "last": [
+            "active",
+            6517659,
+            16509887
+          ],
+          "checks": 52,
+          "active_checks": 52,
+          "verdict": "activity or state change"
+        }
+      },
+      "elapsed_s": 10.0001,
+      "ticks": [
+        2,
+        2,
+        0
+      ],
+      "core_pct": 0.4,
+      "pss_kib": [
+        163351,
+        163351,
+        162835,
+        162835,
+        162835,
+        163667,
+        163667
+      ],
+      "median_mib": 159.52,
+      "last_kib": [
+        57217,
+        87304,
+        19146
+      ],
+      "nvidia_fds": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "history_rows": 3,
+      "history_span_s": 20,
+      "ac": [
+        "1.0000"
+      ],
+      "machine_cpu_pct": 25.84
+    }
+  ],
+  "final-recorder": [
+    {
+      "sha256": "6457bf70ec930184a369ea998aa3c25d8e3279b5e1a86e07f3ca730f28ca4a5b",
+      "hz": 100,
+      "kernel": "7.3.10-arch1-1",
+      "started": 1798483872
+    },
+    {
+      "phase": "control",
+      "duration_s": 15.0,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6387124,
+            16509887
+          ],
+          "last": [
+            "active",
+            6402123,
+            16509887
+          ],
+          "checks": 32,
+          "active_checks": 32,
+          "verdict": "activity or state change"
+        }
+      }
+    },
+    {
+      "phase": "recorder",
+      "duration_s": 28.031,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6402126,
+            16509887
+          ],
+          "last": [
+            "active",
+            6430155,
+            16509887
+          ],
+          "checks": 58,
+          "active_checks": 58,
+          "verdict": "activity or state change"
+        }
+      },
+      "elapsed_s": 15.0001,
+      "ticks": [
+        0
+      ],
+      "core_pct": 0.0,
+      "pss_kib": [
+        16857,
+        16857,
+        16857,
+        16919,
+        16918,
+        16918,
+        16918
+      ],
+      "median_mib": 16.52,
+      "last_kib": [
+        16918
+      ],
+      "nvidia_fds": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "history_rows": 3,
+      "history_span_s": 20,
+      "ac": [
+        "1.0000"
+      ],
+      "machine_cpu_pct": 23.62
+    },
+    {
+      "phase": "control",
+      "duration_s": 15.0,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6430160,
+            16509887
+          ],
+          "last": [
+            "active",
+            6445159,
+            16509887
+          ],
+          "checks": 32,
+          "active_checks": 32,
+          "verdict": "activity or state change"
+        }
+      }
+    }
+  ],
+  "native2": [
+    {
+      "phase": "live followup",
+      "duration_s": 30.049,
+      "gpu": {
+        "0000:01:00.0": {
+          "first": [
+            "active",
+            6617654,
+            16509887
+          ],
+          "last": [
+            "active",
+            6647701,
+            16509887
+          ],
+          "checks": 62,
+          "active_checks": 62,
+          "verdict": "activity or state change"
+        }
+      },
+      "ticks": [
+        79,
+        49,
+        0
+      ],
+      "elapsed_s": 30.0123,
+      "core_pct": 4.2649,
+      "pss_kib": [
+        199771,
+        199764,
+        199736,
+        199760,
+        199776,
+        199820,
+        199820,
+        199868,
+        199760,
+        197538,
+        197723
+      ],
+      "median_mib": 195.08,
+      "nvidia_fds": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

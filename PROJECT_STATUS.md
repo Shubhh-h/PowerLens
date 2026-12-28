@@ -1,5 +1,11 @@
 # PowerLens project status · local preview
 
+## 0.1.3 · memory, graphics and interface
+
+PowerLens now uses regular pages for its own process tree where supported, defaults to interpreted JavaScript and skips unused WebKit media features. The dashboard receives compact, bounded plot columns and borrows sensor rows during serialization. It keeps its ten-second default. Device intervals, keyboard and pointer chart inspection, scoped sensor filters, live experiment conditions and incremental history are implemented.
+
+The [matched comparison and GPU evidence](docs/benchmark-0.1.3.md) cover six final launches, nine earlier comparisons and separate diagnostic checks on AC. Median PSS dropped by 25.96 MiB against 0.1.2 in the final series. The CPU difference is within a few ticks. Some windows overlapped NVIDIA activity, including one transition during 0.1.3. Continue checking on other drivers and external displays. Hardware power settings remain untouched.
+
 ## 0.1.2 · interface
 
 The compact Overview shows charge, battery health, CPU history, graphics runtime states and expandable findings. Temperature alerts share a single row. Missing readings open a filtered Sensor Doctor view. The chart reads one page of stored samples on mount and appends samples from the existing subscription.
@@ -50,3 +56,13 @@ Eleven Rust tests, five frontend tests and four benchmark-harness tests passed l
 The measurements cover short sessions with AC connected. The recorder has no process diagnostics. Field validation is still needed for battery-only runtime, external displays on sleeping GPUs, physical suspend/resume, long-term idle load, app navigation and releases on other distributions.
 
 The 0.1.1 Debian archive and AppImage were extracted locally. Both launched their 30-scan collector checks. The Tauri AppImage step stalled before compression, so the prepared 0.1.1 AppDir was bundled using appimagetool with the local 0.1.0 AppImage's launcher runtime and single-worker zstd compression. The application and assets inside are 0.1.1. No packages were installed, signed or published. Debian compatibility and direct FUSE launch remain unverified.
+
+## 0.1.3 verification
+
+- Thirteen Rust tests, seventeen frontend tests and five benchmark-harness tests passed locally. Rustfmt, Clippy with warnings denied, TypeScript, Prettier, shell syntax and Vite production checks passed. A second frontend build produced identical asset hashes.
+- Chromium passed sixty page and width combinations. Browser-only fixtures covered keyboard navigation, chart probes, filters, dropped subscriptions and retry, retention, history paging, paired discharge experiments and report requests in three formats. These tests used a disposable profile. A real discharge experiment and native end-to-end report export remain unverified.
+- Native WebKitGTK displayed real readings in Overview, Sensor Doctor, History, CPU & GPU, Settings, Sleep analysis and Experiments on a private display. The release also opened on the user's Hyprland desktop. Real screenshots in the README are from the private display. No user desktop images were collected.
+- The final 77-second isolated desktop trace had zero NVIDIA or DRM device opens or ioctls. An earlier candidate opened an NVIDIA node for two display resource queries. Switching the WebKit refresh source to a timer removed those calls in the measured isolated session. The [NVIDIA report](docs/benchmark-0.1.3.md#nvidia-evidence) includes controls and the limits of this evidence.
+- The local Arch package, Debian archive and extracted AppImage each displayed a running process tree and saved three real samples over twenty seconds in independent temporary profiles. They include font and icon licenses. The Arch package omits the host package inventory and local directory paths normally included in .BUILDINFO. Its .MTREE was regenerated and pacman read the package metadata. No packages were installed, signed, uploaded or published. Clean-distribution testing and a direct FUSE launch are still open.
+
+The existing Hyprland profile sampled every five seconds. Live CPU was variable and higher than in the controlled ten-second X11 comparison. Investigate rendering activity with a reproducible Wayland workload. The GPU remained active through a four-minute preflight, so the final live session could not establish a wake-free result. Review the per-window records instead of interpreting an active GPU as evidence against a particular client.
