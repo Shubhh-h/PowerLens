@@ -1,5 +1,11 @@
 # PowerLens project status · local preview
 
+## 0.1.2 · interface
+
+The compact Overview shows charge, battery health, CPU history, graphics runtime states and expandable findings. Temperature alerts share a single row. Missing readings open a filtered Sensor Doctor view. The chart reads one page of stored samples on mount and appends samples from the existing subscription.
+
+Layout checks covered ten views across five widths in a browser harness. The native Linux build was also exercised on a private display. See [the interface checks](CONTRIBUTING.md) and [the short idle comparison](docs/ui-check.md).
+
 ## 0.1.1 · performance and verification
 
 Completed work includes profile-specific sampling, bounded view subscriptions, reduced WebKit overhead, smaller history pages, indexed expiry and a foreground recorder. The release was benchmarked against the original executable on the same machine. Read [the benchmark](BENCHMARK.md) for observations and caveats. Source-level regression checks cover PID parsing, sleeping and unsupported graphics devices, sampling cadence, background data scope, SQLite cap enforcement, duplicate recorder exclusion and the desktop lock.

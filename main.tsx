@@ -1,8 +1,27 @@
 import { History } from "./History";
-import { diagnose, stale } from "./rules";
+import { stale } from "./rules";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Channel, invoke } from "@tauri-apps/api/core";
+import {
+  Activity,
+  Battery,
+  Cpu,
+  Moon,
+  LayoutDashboard,
+  PanelsTopLeft,
+  Stethoscope,
+  FlaskConical,
+  History as HistoryIcon,
+  Settings,
+  ShieldCheck,
+  Timer,
+  Sun,
+  Monitor,
+  ChevronDown,
+} from "lucide-react";
+import { Overview } from "./Overview";
+import { Readings } from "./Readings";
 import "./style.css";
 export type Metric = {
   id: string;
@@ -38,46 +57,56 @@ const views = [
   "history",
   "settings",
 ];
-type Snapshot = {
+export type Snapshot = {
   time: number;
   rows: Metric[];
   missing: number;
   detailed: boolean;
 };
 const empty: Snapshot = { time: 0, rows: [], missing: 0, detailed: false };
-const patterns = [
-  /^System/,
-  /./,
-  /^(Battery|AC)/,
-  /^(CPU|GPU|Thermal)/,
-  /^Sleep/,
-  /^App/,
-  /./,
+const icons = [
+  LayoutDashboard,
+  Activity,
+  Battery,
+  Cpu,
+  Moon,
+  PanelsTopLeft,
+  Stethoscope,
+  FlaskConical,
+  HistoryIcon,
+  Settings,
 ];
-const hints = [
-  "System inventory",
-  "Current kernel readings",
-  "Flows are per pack. Charging rates exclude system load. Runtime assumes a similar workload.",
-  "Active share is runtime residency between scans. It does not measure rendering load.",
-  "Sleep evidence is limited to observations while PowerLens runs.",
-  "CPU shares use total machine capacity. Open handles do not prove activity. Visibility depends on process permissions.",
-  "Expand a reading to inspect its source. Missing files may be normal for this driver.",
-];
-export function display(m?: Metric) {
-  if (!m || m.value === null) return m?.status ?? "Unavailable";
+const themes = { system: Monitor, light: Sun, dark: Moon };
+function Interval({
+  period,
+  change,
+}: {
+  period: number;
+  change: (seconds: number) => void;
+}) {
   return (
-    (m.unit && Number.isFinite(+m.value)
-      ? Number((+m.value).toFixed(2))
-      : m.value) +
-    " " +
-    m.unit
+    <label className="interval" title="Sampling interval">
+      <Timer size={16} />
+      <select
+        aria-label="Sampling interval"
+        value={period}
+        onChange={(e) => change(+e.target.value)}
+      >
+        {[5, 10, 30, 60].map((v) => (
+          <option key={v} value={v}>
+            {v} s
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={14} />
+    </label>
   );
 }
 function App() {
   const [page, go] = useState(0),
     [sample, set] = useState<Snapshot>(empty),
     [error, fail] = useState(""),
-    [query, filter] = useState(""),
+    [missingOnly, setMissing] = useState(false),
     [period, change] = useState(Number(localStorage.period || 10)),
     [theme, choose] = useState(localStorage.theme || "system");
   useEffect(() => {
@@ -129,172 +158,132 @@ function App() {
       document.removeEventListener("visibilitychange", subscribe);
     };
   }, [period, page]);
-  const { rows, time } = sample;
-  const find = (s: string) =>
-    rows.find((x) => x.id.endsWith("· " + s) && x.value !== null);
-  const subset = rows.filter(
-    (m) =>
-      patterns[page]?.test(m.id) &&
-      (page === 6 || m.value !== null) &&
-      m.id.toLowerCase().includes(query.toLowerCase()),
-  );
-  const packs = rows.filter(
-    (m) => m.id.startsWith("Battery") && m.id.endsWith("· Status"),
-  );
+  const { time } = sample;
+  const expired = !!time && stale(time, Date.now() / 1000);
+  function navigate(next: number, missing = false) {
+    if (page !== next) {
+      set(empty);
+      fail("");
+      go(next);
+    }
+    setMissing(missing);
+    window.scrollTo(0, 0);
+  }
   return (
-    <div className="flex min-h-screen">
+    <div className="shell">
       <aside>
-        <strong>ϟ PowerLens</strong>
-        {pages.map((p, i) => (
-          <button
-            key={p}
-            aria-current={i === page ? "page" : undefined}
-            onClick={() => {
-              go(i);
-              filter("");
-              window.scrollTo(0, 0);
-            }}
+        <div className="brand">
+          <svg
+            width="31"
+            height="31"
+            viewBox="0 0 32 32"
+            fill="none"
+            aria-hidden="true"
           >
-            {p}
-          </button>
-        ))}
-        <footer>Local only · Read-only</footer>
+            <circle
+              cx="14"
+              cy="14"
+              r="11"
+              stroke="currentColor"
+              strokeWidth="2.7"
+            />
+            <path
+              d="m22 22 7 7"
+              stroke="currentColor"
+              strokeWidth="3.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M15.8 5.6 8.3 15h5.1l-1 7.5 7.4-10.3h-5z"
+              fill="currentColor"
+            />
+          </svg>
+          <span>PowerLens</span>
+        </div>
+        <nav aria-label="Main">
+          {pages.map((label, i) => {
+            const Icon = icons[i];
+            return (
+              <button
+                key={label}
+                aria-label={label}
+                title={label}
+                aria-current={i === page ? "page" : undefined}
+                onClick={() => navigate(i)}
+              >
+                <Icon size={18} />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+        <footer title="Local only · Read-only">
+          <ShieldCheck size={16} />
+          <span>Local only · Read-only</span>
+        </footer>
       </aside>
-      <main className="flex-1 min-w-0">
-        <header className="flex justify-between items-center">
+      <main>
+        <header>
           <h1>{pages[page]}</h1>
-          <small>
-            {time
-              ? "●  " + new Date(time * 1000).toLocaleTimeString()
-              : "Reading sensors…"}
-          </small>
+          <div className="tools">
+            <span className="live">
+              {error || expired ? (
+                "Paused"
+              ) : time ? (
+                <>
+                  <i className="dot" />
+                  Live
+                  <span className="clock">
+                    {new Date(time * 1000).toLocaleTimeString()}
+                  </span>
+                </>
+              ) : (
+                "Reading sensors…"
+              )}
+            </span>
+            {page !== 9 && <Interval period={period} change={change} />}
+          </div>
         </header>
-        {error && <p role="alert">{error}</p>}
-        {time > 0 && stale(time, Date.now() / 1000) && (
-          <p role="alert">Stale · last snapshot expired</p>
+        {(error || expired) && (
+          <p role="alert">{error || "Stale · last snapshot expired"}</p>
         )}
-        {page === 0 && (
-          <>
-            <div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
-              {packs.map((pack) => {
-                const get = (s: string) =>
-                  rows.find((x) => x.id === pack.id.replace(/Status$/, s));
-                return (
-                  <section key={pack.id}>
-                    <small>
-                      {pack.id.split(" ·")[0]} / {pack.value ?? "Unknown"}
-                    </small>
-                    <h2>{display(get("capacity"))}</h2>
-                    {get("Flow")?.value
-                      ? display(get("Flow")) + " · " + get("Flow")?.status
-                      : "Flow unavailable · see Sensor Doctor"}
-                  </section>
-                );
-              })}
-              {!packs.length && <section>No battery detected</section>}
-              <section>
-                <small>Processor load</small>
-                <h2>{find("cpu") ? display(find("cpu")) : "Sampling…"}</h2>All
-                logical CPUs
-              </section>
-              {rows
-                .filter((x) => x.id.endsWith("· State"))
-                .map((m) => (
-                  <section key={m.id}>
-                    <small>{m.id.split(" ")[1]} graphics</small>
-                    <h2>
-                      {display(m)
-                        .trim()
-                        .replace(/^./, (c) => c.toUpperCase())}
-                    </h2>
-                    {m.id.split(" ")[2]}
-                  </section>
-                ))}
-            </div>
-            <p>
-              {packs.some((x) => x.value === "Discharging")
-                ? "Discharge approximates load only on battery power."
-                : "Whole-system consumption is unavailable from charging or idle batteries."}
-            </p>
-            {rows
-              .filter((m) => m.id.endsWith("· Transition"))
-              .map((m) => (
-                <p key={m.id}>
-                  {m.id} · {m.value}
-                </p>
-              ))}
-            {diagnose(rows)
-              .slice(0, 4)
-              .map((d) => (
-                <section key={d.evidence}>
-                  <small>
-                    {d.severity} · {d.confidence} confidence
-                  </small>
-                  <h2>{d.title}</h2>
-                  {d.evidence}
-                  <p>
-                    {d.reason} {d.step}
-                  </p>
-                  <details>
-                    <summary>How to verify</summary>
-                    {d.verify} {d.limit}
-                  </details>
-                </section>
-              ))}
-            <button onClick={() => go(6)}>
-              Inspect {sample.missing} missing readings →
-            </button>
-          </>
+        {page === 0 && !!time && (
+          <Overview sample={sample} navigate={navigate} />
         )}
         {page === 9 && (
-          <section>
-            Theme{" "}
-            <select value={theme} onChange={(e) => choose(e.target.value)}>
-              {["system", "light", "dark"].map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>{" "}
-            Sampling{" "}
-            <select value={period} onChange={(e) => change(+e.target.value)}>
-              {[5, 10, 30, 60].map((v) => (
-                <option key={v} value={v}>
-                  {v} s
-                </option>
-              ))}
-            </select>
+          <section className="settings">
+            <div className="setting">
+              <h2>Theme</h2>
+              <div className="switch" role="group" aria-label="Theme">
+                {Object.entries(themes).map(([name, Icon]) => (
+                  <button
+                    key={name}
+                    aria-pressed={theme === name}
+                    onClick={() => choose(name)}
+                  >
+                    <Icon size={16} />
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="setting">
+              <h2>Sampling interval</h2>
+              <Interval period={period} change={change} />
+            </div>
           </section>
         )}
         {[4, 7, 8, 9].includes(page) && (
-          <History key={page} page={page} time={time} />
+          <History key={"history-" + page} page={page} time={time} />
         )}
-        {page < 7 && (
-          <>
-            <h3>{hints[page]}</h3>
-            {page > 0 && (
-              <input
-                aria-label="Filter readings"
-                placeholder="Filter readings…"
-                value={query}
-                onChange={(e) => filter(e.target.value)}
-              />
-            )}
-            {[1, 5, 6].includes(page) && !sample.detailed && (
-              <p>Collecting process details at the next scan…</p>
-            )}
-            {!subset.length && <p>No matching readings yet.</p>}
-            {subset.map((m, i) => (
-              <details key={m.id + i}>
-                <summary>
-                  <span>{m.id.replace(/^System · /, "")}</span>
-                  <b>{display(m)}</b>
-                </summary>
-                <p>
-                  {m.source} · {m.status} · {m.confidence} ·{" "}
-                  {new Date(m.time * 1000).toLocaleTimeString()} {m.error}
-                </p>
-              </details>
-            ))}
-          </>
+        {page < 7 && !!time && (
+          <Readings
+            key={"readings-" + page}
+            page={page}
+            sample={sample}
+            missingOnly={missingOnly}
+            setMissing={setMissing}
+          />
         )}
       </main>
     </div>

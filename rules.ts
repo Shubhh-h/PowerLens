@@ -19,6 +19,7 @@ export function diagnose(rows: Metric[]) {
           verify,
           limit,
           confidence,
+          metric: m,
           evidence: m.id + " = " + m.value + " " + m.unit,
           severity: "Review",
         },

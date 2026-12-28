@@ -1,0 +1,51 @@
+import { expect, test } from "vitest";
+import { cpuSegments, display, label } from "./format";
+import type { Metric } from "./main";
+
+test("trend uses the last ten minutes, with live samples taking precedence", () => {
+  expect(
+    cpuSegments(
+      [
+        { time: 1, cpu: 45 },
+        { time: 5, cpu: 50 },
+        { time: 65, cpu: 22 },
+        { time: 5, cpu: 0 },
+        { time: 606, cpu: 2 },
+      ],
+      605,
+    ),
+  ).toEqual([
+    [
+      { time: 5, cpu: 0 },
+      { time: 65, cpu: 22 },
+    ],
+  ]);
+});
+test("trend leaves gaps for missing values and interruptions", () => {
+  expect(
+    cpuSegments(
+      [
+        { time: 1, cpu: 1 },
+        { time: 11 },
+        { time: 21, cpu: 2 },
+        { time: 121, cpu: 3 },
+      ],
+      121,
+    ),
+  ).toEqual([
+    [{ time: 1, cpu: 1 }],
+    [{ time: 21, cpu: 2 }],
+    [{ time: 121, cpu: 3 }],
+  ]);
+});
+test("missing data and measured zero stay distinct", () => {
+  const metric = {
+    id: "CPU · cpu0",
+    unit: "%",
+    value: "0.0000",
+    status: "Unsupported",
+  } as Metric;
+  expect(label(metric.id)).toBe("Logical CPU 0");
+  expect(display(metric)).toBe("0%");
+  expect(display({ ...metric, value: null })).toBe("Unsupported");
+});

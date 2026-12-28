@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { Chart } from "./Chart";
 import { invoke } from "@tauri-apps/api/core";
 import React, { useEffect, useState } from "react";
@@ -55,18 +56,24 @@ export function History({ time, page }: { time: number; page: number }) {
       begin(0);
     }
   }, [points, start]);
-  if (error) return <p>{error}</p>;
+  if (error) return <p role="alert">{error}</p>;
   if (page === 9)
     return (
       <section>
-        History retention{" "}
-        <select value={days} onChange={(e) => load(+e.target.value)}>
-          {[1, 3, 7, 30].map((n) => (
-            <option key={n} value={n}>
-              {n} days
-            </option>
-          ))}
-        </select>
+        <div className="setting">
+          <h2>History retention</h2>
+          <select
+            aria-label="History retention"
+            value={days}
+            onChange={(e) => load(+e.target.value)}
+          >
+            {[1, 3, 7, 30].map((n) => (
+              <option key={n} value={n}>
+                {n} {n === 1 ? "day" : "days"}
+              </option>
+            ))}
+          </select>
+        </div>
         <p>
           Up to 60,000 samples. Cleanup runs at the next scan. Experiment
           summaries are kept separately.
@@ -82,6 +89,7 @@ export function History({ time, page }: { time: number; page: number }) {
           second run.
         </p>
         <button
+          className={start ? "" : "primary"}
           onClick={() => {
             const t = start ? 0 : Math.ceil(Date.now() / 1000);
             localStorage.start = t;
@@ -94,7 +102,7 @@ export function History({ time, page }: { time: number; page: number }) {
               ? "Record after change"
               : "Record baseline"}
         </button>
-        {!start && (
+        {!start && runs.length > 0 && (
           <button
             onClick={() => {
               if (!window.confirm("Delete all saved experiment summaries?"))
@@ -184,15 +192,18 @@ export function History({ time, page }: { time: number; page: number }) {
               expand(expanded === p.time ? undefined : p.time);
             }}
           >
-            {date(p.time)}{" "}
+            <span>{date(p.time)}</span>
             <b>
-              {watts(p)?.toFixed(2) ?? "—"} W · {p.cpu ?? "—"}% CPU
+              {watts(p)?.toFixed(2) ?? "—"} W ·{" "}
+              {p.cpu == null ? "—" : +p.cpu.toFixed(2)}% CPU
             </b>
+            <ChevronRight size={15} />{" "}
           </summary>
           {expanded === p.time &&
             Object.entries(p).map(([k, v]) => (
-              <div key={k}>
-                {k}　{v}
+              <div className="key-value" key={k}>
+                <span>{k}</span>
+                <b>{v}</b>
               </div>
             ))}
         </details>

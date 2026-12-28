@@ -1,13 +1,15 @@
 # PowerLens
 An offline Linux desktop utility for investigating short battery life, heat and graphics devices that stay awake. Start with a finding, inspect the kernel evidence and test one change at a time. This is an unpublished MIT preview.
 
-![Sensor Doctor on EndeavourOS](docs/sensors.png)
+![PowerLens showing battery health, CPU load and GPU runtime state](docs/overview.png)
+
+Choose a diagnostic to see its evidence and how to verify it. The processor plot shows up to ten minutes of local samples. Gaps indicate missing readings or interruptions. Use the missing readings link to open Sensor Doctor with its filter already applied.
 
 ## Run
 On a compatible x86-64 EndeavourOS desktop, run the supplied powerlens executable as your normal user. The native build dynamically links system libraries including WebKitGTK 4.1 and SQLite. For an AppImage on systems without FUSE use an empty directory and run the following.
 
 ```sh
-./PowerLens_0.1.1_amd64.AppImage --appimage-extract
+./PowerLens_0.1.2_amd64.AppImage --appimage-extract
 ./squashfs-root/AppRun
 ```
 
@@ -39,6 +41,8 @@ For local Arch packaging run `cd packaging && makepkg` from the checkout. To cre
 3. Unplug, keep a consistent workload and brightness, then record a baseline in Experiments. Close one optional client manually and record again. Keep the view open and use a 5–30 s interval. Review warnings before comparing. Save Markdown, JSON or CSV to the app data directory.
 4. For overnight observations leave PowerLens running across suspend. Check Sleep analysis after the next scan. History shows CPU and discharge over time. Expand samples for battery and graphics state.
 
+![Sensor Doctor on EndeavourOS](docs/sensors.png)
+
 ![Sleep analysis before the first recorded suspend](docs/sleep.png)
 
 ## How it fits
@@ -51,3 +55,5 @@ Rust reads sysfs, procfs and the running UPower service. Tauri delivers snapshot
 Run `npm test` and `python3 -m unittest discover -s tools`, then in src-tauri run `cargo test --locked`, `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`. The optional capture feature opens the actual desktop app, saves its visible WebView after 14 seconds to overview.png in the working directory and exits. Review for private information before sharing.
 
 See [hardware, troubleshooting and roadmap](PROJECT_STATUS.md), [design](ARCHITECTURE.md), [benchmark](BENCHMARK.md), [interview guide](LEARNING_GUIDE.md) and [contributor guide](CONTRIBUTING.md).
+
+Interface icons come from [Lucide](docs/LUCIDE-LICENSE.txt) and are bundled for offline use.
