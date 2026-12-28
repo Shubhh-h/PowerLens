@@ -1,3 +1,4 @@
+import {History} from "./History"
 import {diagnose,stale} from "./rules"
 import React,{useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -33,6 +34,7 @@ return <div className="flex min-h-screen"><aside><strong>ϟ PowerLens</strong>{p
 {diagnose(rows).map(d=><section key={d.evidence}><small>{d.severity} · {d.confidence} confidence</small><h3>{d.title}</h3>{d.evidence}<p>{d.reason} {d.step}</p><details><summary>How to verify</summary>{d.verify} {d.limit}</details></section>)}
 <button onClick={()=>go(6)}>Inspect {rows.filter(x=>x.value===null).length} missing readings →</button></>}
 {page===9&&<section>Theme <select value={theme} onChange={e=>choose(e.target.value)}>{['system','light','dark'].map(v=><option key={v}>{v}</option>)}</select> Sampling <select value={period} onChange={e=>change(+e.target.value)}>{[5,10,30,60].map(v=><option key={v} value={v}>{v} s</option>)}</select></section>}
+{[4,7,8,9].includes(page)&&<History key={page} page={page} time={rows[0]?.time??0}/>}
 {page<7&&<><h3>{hints[page]}</h3>{page>0&&<input aria-label="Filter readings" placeholder="Filter readings…" value={query} onChange={e=>filter(e.target.value)}/>}
 {!subset.length&&<p>No matching readings yet.</p>}
 {subset.map((m,i)=><details key={m.id+i}><summary><span>{m.id.replace(/^System · /,'')}</span><b>{display(m)}</b></summary><p>{m.source} · {m.status} · {m.confidence} · {new Date(m.time*1000).toLocaleTimeString()} {m.error}</p></details>)}</>}
