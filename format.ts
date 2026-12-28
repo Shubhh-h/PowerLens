@@ -1,5 +1,4 @@
-import type { Point } from "./compare";
-import type { Metric } from "./main";
+import type { Metric } from "./model";
 const labels: Record<string, string> = {
   cpu: "Total load",
   capacity: "Charge level",
@@ -29,6 +28,8 @@ export function label(id: string) {
 }
 export function display(m?: Metric) {
   if (m?.value == null) return m?.status ?? "Unavailable";
+  if (m.id === "System · Memory" && /^\d+\s+kB$/.test(m.value))
+    return (parseInt(m.value, 10) / 1048576).toFixed(2) + " GiB";
   if (m.id.endsWith(" online") && ["0.0000", "1.0000"].includes(m.value))
     return Number(m.value) ? "Online" : "Offline";
   const value =
@@ -40,7 +41,10 @@ export function display(m?: Metric) {
 
 // Keep the most recent observation for each timestamp. A missing sample
 // or a gap longer than the slowest sampling interval breaks the line.
-export function cpuSegments(points: Point[], now: number) {
+export function cpuSegments(
+  points: { time: number; cpu?: number }[],
+  now: number,
+) {
   const unique = new Map<number, number | undefined>();
   for (const { time, cpu } of points)
     if (time >= now - 600 && time <= now) unique.set(time, cpu);

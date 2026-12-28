@@ -1,68 +1,67 @@
-import { ChevronRight } from "lucide-react";
-import { Chart } from "./Chart";
+import { ArrowLeft, ArrowRight, ChevronRight, Moon } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
-import React, { useEffect, useState } from "react";
-import { compare, Point, report, Run, summarize, watts } from "./compare";
-const date = (t: number) => new Date(t * 1000).toLocaleString();
-export function History({ time, page }: { time: number; page: number }) {
-  const [points, set] = useState<Point[]>([]),
-    [expanded, expand] = useState<number>(),
-    [days, retain] = useState(7),
-    [error, fail] = useState(""),
-    [before, older] = useState<number>(),
-    [runs, save] = useState<Run[]>(JSON.parse(localStorage.runs || "[]")),
-    [start, begin] = useState<number>(+localStorage.start || 0);
-  async function load(days?: number, active = () => true) {
+import { memo, useEffect, useRef, useState } from "react";
+import { Chart } from "./Chart";
+import { Experiments } from "./Experiments";
+import { type Point, watts } from "./compare";
+import {
+  type HistoryPage,
+  type HistoryResult,
+  mergeHistory,
+  historyValue,
+} from "./historyData";
+import { type Page, type Snapshot, dateTime } from "./model";
+
+export function History({
+  sample,
+  page,
+  period,
+}: {
+  sample: Snapshot;
+  page: Page;
+  period: number;
+}) {
+  if (page === "settings") return <Retention />;
+  if (page === "experiments")
+    return <Experiments sample={sample} period={period} />;
+  return <Log time={sample.time} sleep={page === "sleep"} />;
+}
+
+function Retention() {
+  const [days, retain] = useState<number>();
+  const [pending, busy] = useState(false);
+  const [error, fail] = useState("");
+  async function load(value?: number) {
+    busy(true);
+    fail("");
     try {
-      const r = await invoke<{ entries: string[]; days: number }>("history", {
-        days,
-        before,
-        settingsOnly: page === 9,
+      const r = await invoke<HistoryResult>("history", {
+        days: value,
+        settingsOnly: true,
       });
-      if (!active()) return;
-      set(r.entries.map((s) => JSON.parse(s)));
       retain(r.days);
     } catch (e) {
       fail(String(e));
+    } finally {
+      busy(false);
     }
   }
   useEffect(() => {
-    if (page === 7 && !start) return;
-    let alive = true;
-    load(undefined, () => alive);
-    return () => {
-      alive = false;
-    };
-  }, [page === 9 || before ? 0 : time, before, start, page]);
-  useEffect(() => {
-    if (page === 7 && start && points.length && points[0].time >= start + 300) {
-      const available = points.filter((x) => x.time >= start).reverse();
-      if (available[0].time - start > 65) {
-        localStorage.start = 0;
-        begin(0);
-        fail("Recording interrupted. Start a fresh run.");
-        return;
-      }
-      const end = available.findIndex((x) => x.time - available[0].time >= 300);
-      if (end < 0) return;
-      const batch = available.slice(0, end + 1);
-      const next = [summarize(batch), ...runs].slice(
-        0,
-        runs.length === 40 ? 39 : 40,
-      );
-      localStorage.runs = JSON.stringify(next);
-      save(next);
-      localStorage.start = 0;
-      begin(0);
-    }
-  }, [points, start]);
-  if (error) return <p role="alert">{error}</p>;
-  if (page === 9)
-    return (
-      <section>
-        <div className="setting">
+    load();
+  }, []);
+  return (
+    <section>
+      <div className="setting">
+        <div>
           <h2>History retention</h2>
+          <p>
+            Up to 60,000 samples. Cleanup runs at the next scan. Experiment
+            summaries are kept separately.
+          </p>
+        </div>
+        {days ? (
           <select
+            disabled={pending}
             aria-label="History retention"
             value={days}
             onChange={(e) => load(+e.target.value)}
@@ -73,141 +72,193 @@ export function History({ time, page }: { time: number; page: number }) {
               </option>
             ))}
           </select>
-        </div>
-        <p>
-          Up to 60,000 samples. Cleanup runs at the next scan. Experiment
-          summaries are kept separately.
-        </p>
-      </section>
-    );
-  if (page === 7)
-    return (
-      <>
-        <p>
-          Unplug and hold brightness and workload steady. Keep this view open
-          for five minutes. Change one thing manually before recording the
-          second run.
-        </p>
-        <button
-          className={start ? "" : "primary"}
-          onClick={() => {
-            const t = start ? 0 : Math.ceil(Date.now() / 1000);
-            localStorage.start = t;
-            begin(t);
-          }}
-        >
-          {start
-            ? "Cancel · " + Math.max(0, start + 300 - time) + " s remaining"
-            : runs.length % 2
-              ? "Record after change"
-              : "Record baseline"}
-        </button>
-        {!start && runs.length > 0 && (
-          <button
-            onClick={() => {
-              if (!window.confirm("Delete all saved experiment summaries?"))
-                return;
-              save([]);
-              localStorage.runs = "[]";
-            }}
-          >
-            Clear saved runs
-          </button>
+        ) : pending ? (
+          <small>Loading…</small>
+        ) : (
+          <button onClick={() => load()}>Retry</button>
         )}
-        {runs.map((b, i) => {
-          const a = runs[i + 1];
-          const pair = (runs.length - i) % 2 === 0;
-          return (
-            <section key={b.start}>
-              <small>
-                {pair ? "After" : "Baseline"} · {date(b.start)} · {b.duration}s
-                · {b.method}
-              </small>
-              <h2>
-                {b.power ?? "—"} W · {b.cpu ?? "—"}% CPU
-              </h2>
-              {Object.entries(b.gpu).map(([k, v]) => (
-                <p key={k}>
-                  {k.replace("State", "active")} {v ?? "—"}%
-                </p>
-              ))}
-              {pair && a && (
-                <>
-                  <p>
-                    {compare(a, b).comparable
-                      ? "Matched by basic checks"
-                      : "Weak comparison · check charging, duration, sampling gaps, brightness and workload"}{" "}
-                    · Δ {compare(a, b).changeW ?? "—"} W · estimated Δ{" "}
-                    {compare(a, b).hoursDifference ?? "—"} h. Association only.
-                  </p>
-                  {["md", "csv", "json"].map((f) => (
-                    <button
-                      key={f}
-                      onClick={() =>
-                        invoke("export_report", {
-                          content: report(a, b, f),
-                          format: f,
-                        })
-                          .then((v) => alert(String(v)))
-                          .catch((e) => fail(String(e)))
-                      }
-                    >
-                      Save .{f}
-                    </button>
-                  ))}
-                </>
-              )}
-            </section>
-          );
-        })}
-      </>
-    );
-  const list =
-    page === 4
-      ? points.filter((x) => Object.keys(x).some((k) => k.startsWith("Sleep")))
-      : points;
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </section>
+  );
+}
+
+const LogRow = memo(function LogRow({
+  point: p,
+  expanded,
+  expand,
+  sleep,
+}: {
+  point: Point;
+  expanded: boolean;
+  expand: (time?: number) => void;
+  sleep: boolean;
+}) {
+  const power = watts(p);
+  const duration = p["Sleep · Session duration"];
   return (
-    <>
-      <p>
-        {page === 4
-          ? "Detected sleep intervals in this history page"
-          : "Most recent first · discharge and CPU · expand for battery and graphics events"}
-      </p>
-      {page === 8 && <Chart points={points} />}
-      <button disabled={!before} onClick={() => older(undefined)}>
-        Latest
-      </button>
-      <button
-        disabled={points.length < 120}
-        onClick={() => older(points.at(-1)?.time)}
+    <details open={expanded}>
+      <summary
+        onClick={(event) => {
+          event.preventDefault();
+          expand(expanded ? undefined : p.time);
+        }}
       >
-        Older samples
-      </button>
-      {!list.length && <p>No recorded intervals on this page.</p>}
-      {list.map((p) => (
-        <details key={p.time} open={expanded === p.time}>
-          <summary
-            onClick={(event) => {
-              event.preventDefault();
-              expand(expanded === p.time ? undefined : p.time);
-            }}
-          >
-            <span>{date(p.time)}</span>
-            <b>
-              {watts(p)?.toFixed(2) ?? "—"} W ·{" "}
-              {p.cpu == null ? "—" : +p.cpu.toFixed(2)}% CPU
-            </b>
-            <ChevronRight size={15} />{" "}
-          </summary>
-          {expanded === p.time &&
-            Object.entries(p).map(([k, v]) => (
+        <span>{dateTime.format(p.time * 1000)}</span>
+        <b>
+          {sleep
+            ? historyValue("duration", duration)
+            : power == null
+              ? "—"
+              : power.toFixed(2) + " W"}
+        </b>
+        <b>{p.cpu == null ? "—" : +p.cpu.toFixed(2) + "%"}</b>
+        <ChevronRight size={15} />
+      </summary>
+      {expanded && (
+        <div className="detail event">
+          {Object.entries(p)
+            .filter(([k]) => k !== "time")
+            .map(([k, v]) => (
               <div className="key-value" key={k}>
-                <span>{k}</span>
-                <b>{v}</b>
+                <span>
+                  {k === "brightness"
+                    ? "Brightness"
+                    : k === "cpu"
+                      ? "Processor load"
+                      : k}
+                </span>
+                <b>{historyValue(k, v)}</b>
               </div>
             ))}
-        </details>
-      ))}
+        </div>
+      )}
+    </details>
+  );
+});
+
+function Log({ time, sleep }: { time: number; sleep: boolean }) {
+  const [stack, page] = useState<number[]>([]);
+  const before = stack.at(-1);
+  const [expanded, expand] = useState<number>();
+  const [error, fail] = useState("");
+  const [attempt, retry] = useState(0);
+  const [data, set] = useState<HistoryPage>();
+  const last = useRef<HistoryPage | undefined>(undefined);
+  const tick = before ? 0 : time;
+  useEffect(() => {
+    let active = true;
+    const current = last.current ?? { points: [], more: false };
+    const latest = current.points[0]?.time;
+    const after =
+      before === undefined &&
+      current.before === undefined &&
+      latest &&
+      latest <= tick
+        ? latest
+        : undefined;
+    invoke<HistoryResult>("history", { before, after, settingsOnly: false })
+      .then((result) => {
+        if (!active) return;
+        const next = mergeHistory(current, result, before, after);
+        last.current = next;
+        set(next);
+        fail("");
+      })
+      .catch((e) => {
+        if (active) fail(String(e));
+      });
+    return () => {
+      active = false;
+    };
+  }, [tick, before, attempt]);
+  const ready = data && data.before === before;
+  const points = ready ? data.points : [];
+  const list = sleep
+    ? points.filter((x) =>
+        Object.keys(x).some((k) => k.startsWith("Sleep · Session")),
+      )
+    : points;
+  function jump(next: number[]) {
+    page(next);
+    expand(undefined);
+    window.scrollTo(0, 0);
+  }
+  return (
+    <>
+      {error && (
+        <div role="alert" className="notice">
+          {error}
+          <button onClick={() => retry((n) => n + 1)}>Retry</button>
+        </div>
+      )}
+      {sleep ? <h2>Recorded sleep intervals</h2> : <Chart points={points} />}
+      <div className="pager">
+        <small role="status">
+          {!ready
+            ? "Loading history…"
+            : list.length +
+              " " +
+              (sleep ? "interval" : "sample") +
+              (list.length === 1 ? "" : "s") +
+              " · Newest first"}
+        </small>
+        <div>
+          <button disabled={!before} onClick={() => jump([])}>
+            Latest
+          </button>
+          {stack.length > 1 && (
+            <button onClick={() => jump(stack.slice(0, -1))}>
+              <ArrowLeft size={14} />
+              Newer
+            </button>
+          )}
+          <button
+            disabled={!ready || !data.more || !points.length}
+            onClick={() => jump([...stack, points.at(-1)!.time])}
+          >
+            Older samples
+            <ArrowRight size={14} />
+          </button>
+        </div>
+      </div>
+      {!list.length && ready && (
+        <div className="empty">
+          {sleep && <Moon size={22} />}
+          <div>
+            <h2>
+              {sleep
+                ? "No sleep intervals on this page"
+                : "No samples on this page"}
+            </h2>
+            <p>
+              {sleep
+                ? "Keep PowerLens running when you suspend. The next scan after wake records the interval."
+                : before
+                  ? "Return to the latest samples."
+                  : "New readings appear here after the next scan."}
+            </p>
+          </div>
+        </div>
+      )}
+      {!!list.length && (
+        <div className="log">
+          <div className="columns">
+            <span>{sleep ? "Wake time" : "Sample time"}</span>
+            <span>{sleep ? "Duration" : "Discharge"}</span>
+            <span>CPU</span>
+          </div>
+          {list.map((p) => (
+            <LogRow
+              key={p.time}
+              point={p}
+              expanded={expanded === p.time}
+              expand={expand}
+              sleep={sleep}
+            />
+          ))}
+        </div>
+      )}
     </>
   );
 }

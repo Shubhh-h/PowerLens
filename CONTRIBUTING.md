@@ -8,3 +8,11 @@ Build from the README, then run the workflow checks locally. Include the kernel 
 3. In Overview expand a finding. Check that new samples preserve the expansion while the finding persists. Multiple hot sensors should share one finding with all readings listed inside.
 4. Open the missing readings link. Check the Missing filter, expand a row, search for a kernel identifier, then clear the filter with Escape. All should restore measured rows too.
 5. Compare the processor plot against History. No line should bridge a missing CPU observation or an interruption over 65 seconds. After launch the first CPU delta can take one sampling period.
+6. On a GPU row choose **View readings**, confirm the filter has the right PCI address, and return to Overview. Use Home, End and the arrow keys on both chart types.
+7. At a full page boundary, advance History by one scan. The oldest row must move to the next page. Expand a sample and confirm its detail stays attached to the right time.
+
+## Offline browser suite
+
+Build with `npm ci && npm run build`. With a compatible Chromium executable, run `CHROME_PATH=/path/to/chromium npm run test:ui`. The default Playwright Chromium cache is used if the variable is absent. The browser binary is separate from project dependencies.
+
+The test intercepts requests for a reserved test origin and returns files from the local production build. A test-only channel supplies synthetic data. All preferences, timestamps, paired recordings, errors and export requests belong to a disposable context. This verifies browser behavior, including 60 page and width combinations. Also launch the native release to exercise the actual IPC, WebKit and Linux providers. Keep test data out of screenshots and benchmarks.

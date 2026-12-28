@@ -8,7 +8,7 @@ use std::{
     sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender},
     time::{Duration, Instant},
 };
-use tauri::ipc::Channel;
+use tauri::ipc::{self, Channel};
 
 #[derive(Clone, Copy, Debug, serde::Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
@@ -47,30 +47,48 @@ impl View {
             Self::Overview => {
                 k.starts_with("System ")
                     || k == "CPU · cpu"
-                    || k.starts_with("GPU ")
+                    || (k.starts_with("GPU ")
+                        && (k.ends_with("· State")
+                            || k.ends_with("· Active share")
+                            || k.ends_with("· Transition")
+                            || k.ends_with("· Driver")
+                            || (k.contains("· Output ") && m.value.as_deref() == Some("enabled"))))
                     || k.starts_with("Thermal ")
                     || (k.starts_with("Battery ")
-                        && ["Status", "capacity", "Flow", "Health"]
-                            .iter()
-                            .any(|s| k.ends_with(s)))
+                        && [
+                            "Status",
+                            "capacity",
+                            "Flow",
+                            "Health",
+                            "Remaining",
+                            "energy_now",
+                            "energy_full",
+                        ]
+                        .iter()
+                        .any(|s| k.ends_with(s)))
                     || (k.starts_with("App ") && k.ends_with("· CPU"))
             }
-            Self::History | Self::Experiments | Self::Settings | Self::Hidden => false,
+            Self::Experiments => {
+                k == "CPU · cpu"
+                    || k == "Display · Brightness"
+                    || (k.starts_with("Battery ") && k.ends_with("· Status"))
+            }
+            Self::History | Self::Settings | Self::Hidden => false,
         }
     }
 }
 
 #[derive(serde::Serialize)]
-pub struct Snapshot {
+pub struct Snapshot<'a> {
     time: u64,
-    rows: Rows,
+    rows: Vec<&'a Metric>,
     missing: usize,
     detailed: bool,
 }
 pub struct Watch {
     view: View,
     period: Duration,
-    sink: Channel<Snapshot>,
+    sink: Channel,
 }
 impl Watch {
     fn publish(&self, rows: &Rows, profile: Profile) {
@@ -81,14 +99,12 @@ impl Watch {
             time: rows[0].time,
             missing: rows.iter().filter(|m| m.value.is_none()).count(),
             detailed: profile == Profile::Detail,
-            rows: rows
-                .iter()
-                .filter(|m| self.view.include(m))
-                .cloned()
-                .collect(),
+            rows: rows.iter().filter(|m| self.view.include(m)).collect(),
         };
         // A navigation can invalidate a channel before the next subscription.
-        let _ = self.sink.send(message);
+        if let Ok(body) = ipc::IpcResponse::body(message) {
+            let _ = self.sink.send(body);
+        }
     }
 }
 
@@ -107,7 +123,7 @@ fn interval(view: View, seconds: u64) -> Result<Duration, String> {
 pub fn watch(
     view: View,
     seconds: u64,
-    sink: Channel<Snapshot>,
+    sink: Channel,
     sender: tauri::State<'_, SyncSender<Watch>>,
 ) -> Result<(), String> {
     let period = interval(view, seconds)?;

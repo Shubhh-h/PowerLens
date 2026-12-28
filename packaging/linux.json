@@ -1,0 +1,17 @@
+{
+  "bundle": {
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
+    "resources": {
+      "../LICENSE": "licenses/MIT.txt",
+      "../fonts/OFL.txt": "licenses/Public-Sans-OFL.txt",
+      "../docs/LUCIDE-LICENSE.txt": "licenses/Lucide.txt"
+    },
+    "linux": {
+      "pacman": {
+        "pkgname": "powerlens-bin",
+        "depends": ["sqlite", "dbus"]
+      }
+    }
+  }
+}

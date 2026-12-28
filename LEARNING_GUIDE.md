@@ -38,3 +38,13 @@ Imagine the GPU is suspended at both endpoints but spent 40 ms active in between
 
 ## Why keep different sampling paths?
 Enumerating every process's descriptors costs roughly the total number of visible descriptors. Overview can detect a busy process using two reads of its stat file without visiting those descriptors. Applications opts into the additional data. The CLI recorder omits both paths. Skipping unavailable counters must also invalidate the previous baseline, or the first displayed I/O delta could span hours.
+
+## Why did a change outside React save so much RAM?
+
+A process can reserve a large virtual address range and touch only a few parts of it. Linux backs those touched addresses with physical pages. A transparent huge page can reduce address-translation work for dense data, but a sparse allocation may use only a small fraction of each large page. A WebView has several processes with their own allocations. Look at `Pss` and `AnonHugePages` in each process's `/proc/PID/smaps_rollup` before guessing which UI component consumes memory.
+
+PowerLens requests ordinary pages for its own process tree and avoids retaining a JavaScript compiler for a dashboard that updates every few seconds. A workload with continuous computation could pay a CPU penalty for running without a JIT. A kernel that already uses ordinary pages may save very little. Keep the UI, cadence, power source and display constant, vary one option at a time, and measure both CPU and PSS. The [release measurements](docs/benchmark-0.1.3.md) describe the comparison.
+
+## How do you reduce chart work without dropping samples?
+
+Ten minutes at five-second spacing gives 120 intervals and 121 endpoints. Query only those timestamps and transfer the few series needed by the screen. When the database responds after a live update, keep the live point at that timestamp. A GPU active share belongs to the interval ending at a reading. A missing interval must stay blank. Drawing a zero there would claim the device slept. Test the difference by temporarily omitting an observation in a fixture.

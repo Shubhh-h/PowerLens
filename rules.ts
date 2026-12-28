@@ -1,4 +1,4 @@
-import type { Metric } from "./main";
+import type { Metric } from "./model";
 export function diagnose(rows: Metric[]) {
   return rows
     .filter((x) => x.value !== null)

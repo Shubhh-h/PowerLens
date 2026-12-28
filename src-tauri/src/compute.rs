@@ -16,7 +16,7 @@ impl Compute {
     fn delta(&mut self, r: &mut Rows, id: &str, a: u64, b: u64, p: &str) -> Option<u64> {
         let (x, y) = self.prev.insert(id.into(), (a, b))?;
         let busy = a.checked_sub(x)?;
-        let total = busy + b.checked_sub(y)?;
+        let total = busy.checked_add(b.checked_sub(y)?)?;
         if total > 0 {
             add(
                 r,
@@ -96,14 +96,14 @@ impl Compute {
                 );
             }
         }
-        let nodes = self.graphics(r, "/sys/bus/pci/devices");
+        let nodes = self.graphics(r, "/sys/bus/pci/devices", profile == Profile::Detail);
         if profile == Profile::Background {
             self.tasks.clear();
         } else {
             self.processes(r, ticks, &nodes, profile == Profile::Detail);
         }
     }
-    fn graphics(&mut self, r: &mut Rows, root: &str) -> Vec<(String, String)> {
+    fn graphics(&mut self, r: &mut Rows, root: &str, map_handles: bool) -> Vec<(String, String)> {
         let mut nodes = vec![];
         let mut seen = vec![];
         for d in files(root) {
@@ -157,6 +157,7 @@ impl Compute {
                     .parse::<u64>()
                     .ok()
             };
+            let share = format!("{id} · Active share");
             if let (Some(a), Some(b)) = (counter("active"), counter("suspended")) {
                 add(
                     r,
@@ -166,7 +167,14 @@ impl Compute {
                     &pm,
                     "Measured",
                 );
-                self.delta(r, &format!("{id} · Active share"), a, b, &pm);
+                self.delta(r, &share, a, b, &pm);
+            } else {
+                // A missing counter breaks continuity. A later delta must not
+                // represent several scans as the most recent interval.
+                self.prev.remove(&share);
+            }
+            if !active && !map_handles {
+                continue;
             }
             for node in files(&format!("{p}/drm")) {
                 // Only enumerate DRM node names while suspended. Never ask a sleeping
@@ -176,6 +184,10 @@ impl Compute {
                         .iter()
                         .filter(|x| x.starts_with(&format!("{node}-")))
                     {
+                        // A device can suspend during enumeration.
+                        if read(&format!("{pm}/runtime_status")).as_deref() != Ok("active") {
+                            break;
+                        }
                         raw(
                             r,
                             &format!("{id} · Output {connector}"),
@@ -183,7 +195,9 @@ impl Compute {
                         );
                     }
                 }
-                nodes.push((format!("/dev/dri/{node}"), id.clone()))
+                if map_handles {
+                    nodes.push((format!("/dev/dri/{node}"), id.clone()))
+                }
             }
         }
         self.states.retain(|k, _| seen.contains(k));
@@ -334,7 +348,7 @@ fn suspended_fixture() {
     let mut c = Compute::default();
     let mut r = vec![];
     let root = base.to_str().unwrap();
-    c.graphics(&mut r, root);
+    c.graphics(&mut r, root, false);
     assert!(r.is_empty());
     let gpu = base.join("0000:01:00.0");
     std::fs::create_dir_all(gpu.join("power")).unwrap();
@@ -350,9 +364,9 @@ fn suspended_fixture() {
     let connector = gpu.join("drm/card7/card7-eDP-1");
     std::fs::create_dir_all(&connector).unwrap();
     std::fs::write(connector.join("enabled"), "enabled").unwrap();
-    c.graphics(&mut r, root);
+    c.graphics(&mut r, root, false);
     std::fs::write(gpu.join("power/runtime_suspended_time"), "40").unwrap();
-    c.graphics(&mut r, root);
+    c.graphics(&mut r, root, false);
     assert!(r
         .iter()
         .any(|m| m.id.contains("NVIDIA") && m.value.as_deref() == Some("suspended")));
@@ -360,15 +374,24 @@ fn suspended_fixture() {
         .iter()
         .any(|m| m.id.ends_with("Active share") && m.value.as_deref() == Some("0.00")));
     assert!(!r.iter().any(|m| m.id.contains("Output")));
+    let mut detail = vec![];
+    assert_eq!(c.graphics(&mut detail, root, true)[0].0, "/dev/dri/card7");
+    assert!(!detail.iter().any(|m| m.id.contains("Output")));
+    std::fs::remove_file(gpu.join("power/runtime_active_time")).unwrap();
+    c.graphics(&mut vec![], root, false);
+    std::fs::write(gpu.join("power/runtime_active_time"), "200").unwrap();
+    let mut restored = vec![];
+    c.graphics(&mut restored, root, false);
+    assert!(!restored.iter().any(|m| m.id.ends_with("Active share")));
     std::fs::write(gpu.join("power/runtime_status"), "unsupported").unwrap();
-    c.graphics(&mut r, root);
+    c.graphics(&mut r, root, false);
     assert!(!r.iter().any(|m| m.id.contains("Output")));
     std::fs::write(gpu.join("power/runtime_status"), "active").unwrap();
-    c.graphics(&mut r, root);
+    c.graphics(&mut r, root, false);
     assert!(r
         .iter()
         .any(|m| m.id.contains("Output") && m.value.as_deref() == Some("enabled")));
     std::fs::remove_dir_all(&base).unwrap();
-    c.graphics(&mut vec![], root);
+    c.graphics(&mut vec![], root, false);
     assert!(c.states.is_empty())
 }

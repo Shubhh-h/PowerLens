@@ -112,6 +112,7 @@ pub fn history(
     db: tauri::State<Store>,
     days: Option<u32>,
     before: Option<u64>,
+    after: Option<u64>,
     settings_only: bool,
 ) -> Result<Value, String> {
     let db = db.0.lock().map_err(|_| "History unavailable")?;
@@ -122,17 +123,25 @@ pub fn history(
         db.execute("UPDATE settings SET days=?", [d])
             .map_err(|e| e.to_string())?;
     }
-    list(&db, before.unwrap_or(now() + 1), settings_only).map_err(|e| e.to_string())
+    list(
+        &db,
+        before.unwrap_or(now() + 1),
+        after.unwrap_or(0),
+        settings_only,
+    )
+    .map_err(|e| e.to_string())
 }
-fn list(db: &Connection, before: u64, settings_only: bool) -> rusqlite::Result<Value> {
-    let mut q = db.prepare("SELECT data FROM log WHERE t<? ORDER BY t DESC LIMIT ?")?;
-    let entries = q
-        .query_map([before, if settings_only { 0 } else { 120 }], |r| {
+fn list(db: &Connection, before: u64, after: u64, settings_only: bool) -> rusqlite::Result<Value> {
+    let mut q = db.prepare("SELECT data FROM log WHERE t<? AND t>? ORDER BY t DESC LIMIT ?")?;
+    let mut entries = q
+        .query_map([before, after, if settings_only { 0 } else { 121 }], |r| {
             r.get::<_, String>(0)
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     let days = db.query_row("SELECT days FROM settings", [], |r| r.get::<_, u32>(0))?;
-    Ok(json!({"days":days,"entries":entries}))
+    let more = entries.len() > 120;
+    entries.truncate(120);
+    Ok(json!({"days":days,"entries":entries,"more":more}))
 }
 #[test]
 fn migration() {
@@ -143,7 +152,7 @@ fn migration() {
     let mut writer = Writer::new(db);
     writer.save(&vec![]).unwrap();
     assert_eq!(
-        list(&writer.db, now() + 1, false).unwrap()["entries"]
+        list(&writer.db, now() + 1, 0, false).unwrap()["entries"]
             .as_array()
             .unwrap()
             .len(),
@@ -169,4 +178,100 @@ fn bounded_history_handles_replacements_and_expiry() {
     );
     writer.insert(900_000, "{}").unwrap();
     assert_eq!(writer.count, 1);
+}
+
+// Send plot columns once when opening Overview. No full history JSON or
+// repeated device names cross IPC for the ten-minute window.
+#[derive(Default, serde::Serialize)]
+pub struct Plot {
+    time: Vec<u64>,
+    cpu: Vec<Option<f64>>,
+    gpu: std::collections::BTreeMap<String, Vec<Option<f64>>>,
+}
+
+#[tauri::command]
+pub fn recent(db: tauri::State<Store>) -> Result<Plot, String> {
+    let db = db.0.lock().map_err(|_| "History unavailable")?;
+    plot(&db, now()).map_err(|e| e.to_string())
+}
+
+fn plot(db: &Connection, end: u64) -> rusqlite::Result<Plot> {
+    let mut q=db.prepare("SELECT t, data FROM (SELECT t, data FROM log WHERE t BETWEEN ? AND ? ORDER BY t DESC LIMIT 121) ORDER BY t ASC")?;
+    let mut rows = q.query([end.saturating_sub(600), end])?;
+    let mut out = Plot::default();
+    while let Some(row) = rows.next()? {
+        let index = out.time.len();
+        out.time.push(row.get(0)?);
+        // A corrupt or incomplete point leaves a gap instead of inventing a zero.
+        let sample = serde_json::from_str::<Value>(&row.get::<_, String>(1)?).unwrap_or_default();
+        out.cpu.push(sample.get("cpu").and_then(Value::as_f64));
+        if let Value::Object(fields) = sample {
+            for (key, value) in fields {
+                if let Some(device) = key
+                    .strip_suffix(" · Active share")
+                    .filter(|k| k.starts_with("GPU "))
+                {
+                    let v = value
+                        .as_f64()
+                        .or_else(|| value.as_str()?.parse::<f64>().ok())
+                        .filter(|v| (0.0..=100.0).contains(v));
+                    if let Some(v) = v {
+                        let series = out.gpu.entry(device.to_string()).or_default();
+                        series.resize(index, None);
+                        series.push(Some(v));
+                    }
+                }
+            }
+        }
+    }
+    for values in out.gpu.values_mut() {
+        values.resize(out.time.len(), None);
+    }
+    Ok(out)
+}
+
+#[test]
+fn plot_has_bounded_aligned_columns_and_gaps() {
+    let db = Connection::open_in_memory().unwrap();
+    init(&db).unwrap();
+    for (t, v) in [
+        (1, "{}"),
+        (10, r#"{"cpu":0,"GPU Intel · Active share":"100.00"}"#),
+        (20, r#"{"cpu":25.2,"GPU NVIDIA · Active share":"0.00"}"#),
+        (30, "incomplete"),
+        (40, r#"{"GPU Intel · Active share":"120"}"#),
+        (611, "{}"),
+    ] {
+        db.execute("INSERT INTO log VALUES(?,?)", params![t, v])
+            .unwrap();
+    }
+    let chart = plot(&db, 610).unwrap();
+    assert_eq!(chart.time, [10, 20, 30, 40]);
+    assert_eq!(chart.cpu, [Some(0.0), Some(25.2), None, None]);
+    assert_eq!(chart.gpu["GPU Intel"], [Some(100.), None, None, None]);
+    assert_eq!(chart.gpu["GPU NVIDIA"], [None, Some(0.), None, None]);
+}
+
+#[test]
+fn history_pages_and_incremental_updates() {
+    let db = Connection::open_in_memory().unwrap();
+    init(&db).unwrap();
+    for t in 1..=125 {
+        db.execute("INSERT INTO log VALUES(?,?)", params![t, t.to_string()])
+            .unwrap();
+    }
+    let page = list(&db, 126, 0, false).unwrap();
+    assert_eq!(page["entries"].as_array().unwrap().len(), 120);
+    assert_eq!(page["more"], true);
+    assert_eq!(
+        list(&db, 126, 123, false).unwrap()["entries"],
+        json!(["125", "124"])
+    );
+    assert_eq!(
+        list(&db, 6, 0, false).unwrap()["entries"],
+        json!(["5", "4", "3", "2", "1"])
+    );
+    assert_eq!(list(&db, 121, 0, false).unwrap()["more"], false);
+    assert_eq!(list(&db, 126, 0, true).unwrap()["entries"], json!([]));
+    assert_eq!(plot(&db, 125).unwrap().time.len(), 121);
 }

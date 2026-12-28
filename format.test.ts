@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { cpuSegments, display, label } from "./format";
-import type { Metric } from "./main";
+import type { Metric } from "./model";
 
 test("trend uses the last ten minutes, with live samples taking precedence", () => {
   expect(
@@ -48,4 +48,10 @@ test("missing data and measured zero stay distinct", () => {
   expect(label(metric.id)).toBe("Logical CPU 0");
   expect(display(metric)).toBe("0%");
   expect(display({ ...metric, value: null })).toBe("Unsupported");
+});
+
+test("Linux memory totals use GiB and leave unexpected formats intact", () => {
+  const m = { id: "System · Memory", value: "15728640 kB" } as Metric;
+  expect(display(m)).toBe("15.00 GiB");
+  expect(display({ ...m, value: "restricted" })).toBe("restricted");
 });

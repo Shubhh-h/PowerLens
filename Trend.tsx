@@ -1,101 +1,152 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import type { Point } from "./compare";
 import { cpuSegments } from "./format";
+import { type Snapshot } from "./model";
+import { Probe } from "./Probe";
+import {
+  spanSeconds,
+  frame,
+  mergePlot,
+  unpack,
+  type Frame,
+  type Plot,
+} from "./timeline";
 
-export function Trend({ time, cpu }: { time: number; cpu?: number }) {
-  const [points, set] = useState<Point[]>([]);
+export function usePlot(sample: Snapshot) {
+  const committed = useRef<Frame[]>([]);
+  const [prior, seed] = useState<Frame[]>([]);
   useEffect(() => {
-    let live = true;
-    invoke<{ entries: string[] }>("history", { settingsOnly: false })
-      .then(({ entries }) => {
-        if (!live) return;
-        const prior = entries.map((s) => {
-          const { time, cpu } = JSON.parse(s);
-          return { time, cpu };
+    let active = true;
+    function load() {
+      if (document.hidden) return;
+      invoke<Plot>("recent")
+        .then((plot) => {
+          if (active) seed(unpack(plot));
+        })
+        .catch(() => {
+          /* Keep plotting incoming readings when storage is unavailable. */
         });
-        set((current) => [...prior.reverse(), ...current].slice(-122));
-      })
-      .catch(() => {
-        /* Live samples can still build the plot if history is unavailable. */
-      });
+    }
+    load();
+    document.addEventListener("visibilitychange", load);
     return () => {
-      live = false;
+      active = false;
+      document.removeEventListener("visibilitychange", load);
     };
   }, []);
-  useEffect(
-    () => set((old) => [...old.slice(-121), { time, cpu }]),
-    [time, cpu],
+  // Commit only a bounded window of live updates. The old array is never
+  // mutated during rendering, including when the view is changing.
+  const live = useMemo(
+    () => mergePlot(committed.current, [frame(sample)]),
+    [sample],
   );
-  const segments = cpuSegments(points, time);
-  const values = segments.flat();
-  const max = Math.max(
-    25,
-    Math.ceil(Math.max(...values.map((p) => p.cpu)) / 25) * 25,
-  );
-  const x = (t: number) => 300 - (time - t) / 2;
-  const y = (v: number) => 56 - (v * 54) / max;
+  useEffect(() => {
+    committed.current = live;
+  }, [live]);
+  return useMemo(() => mergePlot(prior, live), [prior, live]);
+}
+
+export const Trend = memo(function Trend({
+  frames,
+  time,
+}: {
+  frames: Frame[];
+  time: number;
+}) {
+  const span = spanSeconds(frames);
+  const { values, max, lines } = useMemo(() => {
+    const segments = cpuSegments(frames, time);
+    const values = segments.flat();
+    const max = Math.max(
+      25,
+      Math.ceil(Math.max(...values.map((v) => v.cpu)) / 25) * 25,
+    );
+    const lines = segments.map((s) =>
+      s.map((p) => [
+        600 - ((time - p.time) * 600) / span,
+        76 - (72 * p.cpu) / max,
+      ]),
+    );
+    return {
+      values: values.map((p) => ({ time: p.time, value: p.cpu })),
+      max,
+      lines,
+    };
+  }, [frames, time, span]);
   return (
     <div className="trend">
       <div className="plot">
         <svg
-          viewBox="0 0 300 58"
+          viewBox="0 0 600 80"
           preserveAspectRatio="none"
           role="img"
           aria-label={
-            "CPU load over ten minutes. Vertical scale from 0 to " +
-            max +
-            " percent."
+            "CPU load over " + span + " seconds, 0 to " + max + " percent"
           }
         >
           <path
-            d="M0 2 H300 M0 29 H300 M0 56 H300"
+            d="M0 4 H600 M0 40 H600 M0 76 H600"
             stroke="var(--line)"
-            strokeDasharray="3 3"
+            strokeDasharray="4 4"
           />
-          {segments.map((group, i) => {
-            const line = group
-              .map(({ time, cpu }) => x(time) + "," + y(cpu))
-              .join(" ");
-            const end = group.at(-1)!;
+          {lines.map((line, i) => {
+            const end = line.at(-1)!;
+            const path =
+              "M" +
+              line
+                .map((pair) => pair.map((n) => +n.toFixed(2)).join(" "))
+                .join("L");
             return (
               <g key={i}>
-                <polygon
-                  points={
-                    x(group[0].time) + ",56 " + line + " " + x(end.time) + ",56"
-                  }
+                <path
+                  d={path + "V76H" + line[0][0] + "Z"}
                   fill="currentColor"
-                  opacity=".13"
+                  opacity=".14"
                 />
-                <polyline
-                  points={line}
+                <path
+                  d={path}
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1.8"
+                  strokeWidth="1.85"
                   strokeLinejoin="round"
                   vectorEffect="non-scaling-stroke"
                 />
-                <circle
-                  cx={x(end.time)}
-                  cy={y(end.cpu)}
-                  r="2.5"
-                  fill="currentColor"
+                <path
+                  d={"M" + end.join(" ") + "h.01"}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeWidth="5"
+                  vectorEffect="non-scaling-stroke"
                 />
               </g>
             );
           })}
         </svg>
-        {values.length < 2 && (
-          <small className="collect">Collecting samples…</small>
+        {values.length < 2 ? (
+          <span className="collect">
+            {!values.length
+              ? "Waiting for CPU readings…"
+              : "Building the trend…"}
+          </span>
+        ) : (
+          <Probe
+            points={values}
+            first={time - span}
+            last={time}
+            name="CPU"
+            unit="%"
+            max={max}
+          />
         )}
         <small>{max}%</small>
         <small>0%</small>
       </div>
       <div className="axis">
-        <span>10 min ago</span>
-        <span>5 min</span>
+        <span>{span / 60} min ago</span>
+        <span>{span === 60 ? "30 s" : span / 120 + " min"}</span>
         <span>Now</span>
       </div>
     </div>
   );
-}
+});

@@ -17,6 +17,7 @@ fn configure_view(app: &tauri::App) -> tauri::Result<()> {
                 context.set_cache_model(CacheModel::DocumentViewer);
             }
             if let Some(settings) = webview.settings() {
+                settings.set_enable_media(false);
                 settings.set_enable_webgl(false);
                 settings.set_enable_webaudio(false);
                 settings.set_enable_page_cache(false);
@@ -27,7 +28,28 @@ fn configure_view(app: &tauri::App) -> tauri::Result<()> {
     Ok(())
 }
 
+// The renderer touches many sparse regions. On THP-always hosts these small
+// allocations can each back 2 MiB. Use ordinary pages in this process and
+// its WebKit children only. A kernel or sandbox declining the hint is fine.
+#[cfg(target_os = "linux")]
+fn prefer_small_pages() {
+    if std::env::var_os("POWERLENS_KEEP_THP").is_none() {
+        // SAFETY: PR_SET_THP_DISABLE takes four integer arguments, no pointers.
+        unsafe {
+            libc::prctl(
+                libc::PR_SET_THP_DISABLE,
+                1 as libc::c_long,
+                0 as libc::c_ulong,
+                0 as libc::c_ulong,
+                0 as libc::c_ulong,
+            );
+        }
+    }
+}
+
 fn main() {
+    #[cfg(target_os = "linux")]
+    prefer_small_pages();
     let arg = std::env::args().nth(1);
     if arg.as_deref() == Some("--record") {
         if let Err(e) = recorder::run() {
@@ -52,12 +74,18 @@ fn main() {
     }
     // WebKit selects a renderer before the WebView settings callback.
     // Set defaults for this process only, before launching any worker or GTK.
-    for name in [
-        "WEBKIT_DISABLE_DMABUF_RENDERER",
-        "WEBKIT_DISABLE_COMPOSITING_MODE",
+    for (name, value) in [
+        ("WEBKIT_DISABLE_DMABUF_RENDERER", "1"),
+        ("WEBKIT_DISABLE_COMPOSITING_MODE", "1"),
+        // WebKitGTK can probe every primary DRM node to find a display
+        // refresh source, even in software mode. Use its timer fallback.
+        ("WEBKIT_FORCE_VBLANK_TIMER", "1"),
+        // The UI updates in response to input and infrequent snapshots. Avoid
+        // retaining optimizing compilers and generated code between samples.
+        ("JSC_useJIT", "false"),
     ] {
         if std::env::var_os(name).is_none() {
-            std::env::set_var(name, "1")
+            std::env::set_var(name, value)
         }
     }
     tauri::Builder::default()
@@ -78,6 +106,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             sampler::watch,
             store::history,
+            store::recent,
             export_report
         ])
         .run(tauri::generate_context!())

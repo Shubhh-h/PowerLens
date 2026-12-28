@@ -3,13 +3,15 @@ An offline Linux desktop utility for investigating short battery life, heat and 
 
 ![PowerLens showing battery health, CPU load and GPU runtime state](docs/overview.png)
 
-Choose a diagnostic to see its evidence and how to verify it. The processor plot shows up to ten minutes of local samples. Gaps indicate missing readings or interruptions. Use the missing readings link to open Sensor Doctor with its filter already applied.
+Choose a diagnostic to see its evidence and how to verify it. The CPU plot and graphics strips share a time window that grows from one to ten minutes. Point at the CPU or History chart, or focus it with Tab and step through readings with the arrow keys. Home and End move to the first and last reading. Gaps indicate missing readings or interruptions.
+
+Expand a GPU row for its driver and a count of intervals with active time. Use **View readings** to inspect that device. The missing readings link opens Sensor Doctor. Press `/` to search, filter by group, or use Escape to clear your query.
 
 ## Run
 On a compatible x86-64 EndeavourOS desktop, run the supplied powerlens executable as your normal user. The native build dynamically links system libraries including WebKitGTK 4.1 and SQLite. For an AppImage on systems without FUSE use an empty directory and run the following.
 
 ```sh
-./PowerLens_0.1.2_amd64.AppImage --appimage-extract
+./PowerLens_0.1.3_amd64.AppImage --appimage-extract
 ./squashfs-root/AppRun
 ```
 
@@ -21,7 +23,7 @@ Use `./powerlens --record` in a terminal for long observations. The recorder sta
 
 Overview keeps its default ten-second period. Live monitoring, Applications and Sensor Doctor request detailed process inspection. Give disk counters two detailed samples to establish a delta. A hidden window requests 60-second recording without process scanning when the WebView reports that it is hidden. For the smallest memory footprint, use the recorder.
 
-The collector never opens a GPU device node or calls a vendor management utility. It skips connector reads on GPUs whose runtime state is suspended or unknown. The desktop requests software rendering locally. An active GPU alone cannot identify its client. See [the benchmark and NVIDIA checks](BENCHMARK.md) for per-run observations and uncertainty.
+The collector never opens a GPU device node or calls a vendor management utility. It skips connector reads on GPUs whose runtime state is suspended or unknown. The desktop requests software rendering locally. An active GPU alone cannot identify its client. See [the 0.1.3 benchmark and NVIDIA checks](docs/benchmark-0.1.3.md) for per-run observations and uncertainty.
 
 ### Build from checkout
 Use current stable Rust (at least 1.89), Node 24 or later, npm, a C toolchain, pkg-config, DBus, SQLite, GTK 3 and WebKitGTK 4.1 development files. On Arch check base-devel, rust, nodejs, npm, webkit2gtk-4.1, gtk3, dbus and sqlite. See the Ubuntu dependency list in the CI workflow. Initial dependency resolution and bundling require internet access. Runtime needs no network.
@@ -33,7 +35,9 @@ cargo build --release --locked --manifest-path src-tauri/Cargo.toml
 ./src-tauri/target/release/powerlens
 ```
 
-For local Arch packaging run `cd packaging && makepkg` from the checkout. To create Debian and AppImage bundles run `npx tauri build --bundles deb appimage`. Rebuild on your target distribution or an older compatible base. The Arch-built deb has no Debian compatibility guarantee.
+For local Arch packaging run `cd packaging && makepkg` from the checkout. To package the already built binary, use `npx tauri bundle --config packaging/linux.json --bundles pacman` and run `makepkg` inside `src-tauri/target/release/bundle/pacman`. This yields a local `powerlens-bin` archive. Inspect the generated PKGBUILD first. Standard makepkg metadata includes build paths and the host package list. Use a clean build environment for distribution.
+
+To create Debian and AppImage bundles with the license files run `npx tauri build --config packaging/linux.json --bundles deb appimage`. Rebuild on the target distribution or an older compatible base. The Arch-built deb has no Debian compatibility guarantee.
 
 ## Investigate a drain
 1. Open Overview. Charging watts describe flow into the pack. A wall meter is needed to measure total AC draw here.
@@ -54,6 +58,8 @@ Rust reads sysfs, procfs and the running UPower service. Tauri delivers snapshot
 ## Verification and contributions
 Run `npm test` and `python3 -m unittest discover -s tools`, then in src-tauri run `cargo test --locked`, `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`. The optional capture feature opens the actual desktop app, saves its visible WebView after 14 seconds to overview.png in the working directory and exits. Review for private information before sharing.
 
+For Chromium checks after building, see the [offline browser suite](CONTRIBUTING.md#offline-browser-suite).
+
 See [hardware, troubleshooting and roadmap](PROJECT_STATUS.md), [design](ARCHITECTURE.md), [benchmark](BENCHMARK.md), [interview guide](LEARNING_GUIDE.md) and [contributor guide](CONTRIBUTING.md).
 
-Interface icons come from [Lucide](docs/LUCIDE-LICENSE.txt) and are bundled for offline use.
+The interface includes [Lucide icons](docs/LUCIDE-LICENSE.txt) and a local copy of [Public Sans](fonts/OFL.txt). Neither requires a network connection.

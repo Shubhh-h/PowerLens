@@ -38,3 +38,19 @@ class DeviceTrace(unittest.TestCase):
         self.assertEqual(hits["pci_runtime_status"], 1)
         self.assertEqual(hits["nvidia_device_events"], 2)
         self.assertEqual(hits["dri_device_events"], 1)
+
+    def test_node_numbers_are_exact_and_ioctl_counts_are_separate(self):
+        from collections import Counter
+        from trace_gpu import classify
+        hits = Counter()
+        for line in [
+            'openat(AT_FDCWD, "/dev/dri/card12", O_RDWR) = 7</dev/dri/card12>',
+            'ioctl(3</dev/dri/card1>, ...)',
+            'openat(AT_FDCWD, "/dev/dri/card1", O_RDWR) = 3</dev/dri/card1>',
+            'openat(AT_FDCWD, "/sys/bus/pci/devices/0000:05:00.0/drm/card1/card1-eDP-1/enabled", O_RDONLY)',
+        ]:
+            classify(line, hits, ["/dev/nvidia", "/dev/dri/card1"], ["0000:05:00.0"])
+        self.assertEqual(hits["nvidia_device_events"], 2)
+        self.assertEqual(hits["nvidia_ioctl_events"], 1)
+        self.assertEqual(hits["dri_device_events"], 3)
+        self.assertEqual(hits["pci_enabled"], 1)

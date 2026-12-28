@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { diagnose, stale } from "./rules";
-import type { Metric } from "./main";
+import type { Metric } from "./model";
 test("no finding for missing sensors or suspended GPU", () =>
   expect(
     diagnose([
