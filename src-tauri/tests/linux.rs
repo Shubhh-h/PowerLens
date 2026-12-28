@@ -1,0 +1,51 @@
+use powerlens::{battery::*, Monitor};
+#[test]
+fn machine() {
+    let mut m = Monitor::default();
+    m.sample();
+    std::thread::sleep(std::time::Duration::from_millis(100));
+    assert!(m.sample().iter().any(|x| x.id == "CPU · cpu"))
+}
+#[test]
+fn packs() {
+    let dir = std::env::temp_dir().join(format!("powerlens-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let mut p = Packs::default();
+    let mut sample = |t| {
+        let mut r = vec![];
+        batteries(dir.to_str().unwrap(), &mut r, &mut p, t);
+        r
+    };
+    assert!(sample(0).is_empty());
+    for d in ["A", "B"] {
+        let path = dir.join(d);
+        std::fs::create_dir(&path).unwrap();
+        for (k, v) in [
+            ("type", "Battery"),
+            ("status", "Discharging"),
+            ("energy_now", "30000000"),
+            ("voltage_now", "12000000"),
+            ("current_now", "1000000"),
+        ] {
+            std::fs::write(path.join(k), v).unwrap()
+        }
+    }
+    sample(1);
+    sample(2);
+    assert_eq!(
+        sample(3)
+            .iter()
+            .filter(|x| x.id.ends_with("Remaining") && x.value.as_deref() == Some("2.50"))
+            .count(),
+        2
+    );
+    assert_eq!(health(30., 40.), Some(75.));
+    assert_eq!(health(30., 0.), None);
+    std::fs::remove_file(dir.join("A/current_now")).unwrap();
+    std::fs::write(dir.join("A/energy_now"), "29800000").unwrap();
+    assert!(sample(61)
+        .iter()
+        .any(|x| x.status == "Estimated" && x.unit == "W"));
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(sample(62).is_empty())
+}
