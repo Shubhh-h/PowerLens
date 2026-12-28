@@ -4,3 +4,4 @@
 4. Native snapshot IPC, navigation, theme and adaptive polling compile. History and comparison views pending.
 5. Evidence rules and Sensor Doctor. Thresholds are screening prompts only. Stale snapshot warning after 125 seconds.
 6. SQLite history, local WebView experiment summaries and fixed-path reports. Live comparison requires keeping the view open.
+7. Clock-based sleep detection, energy loss, IRQ hint, hwmon, powercap and peripherals. Overnight fixture passed. No real suspend attempted.
