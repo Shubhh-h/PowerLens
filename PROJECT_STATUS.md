@@ -1,3 +1,5 @@
+# PowerLens project status · local preview
+
 1. EndeavourOS Hyprland inspection complete. BAT1 lacks instantaneous flow during charging. NVIDIA initially suspended. No reusable prototype located.
 2. Added normalized readings and inventory. Permission mapping tested with synthetic errors.
 3. Battery, per-core and PCI sampling passed local and fixture tests. No GPU telemetry queries.
@@ -6,3 +8,24 @@
 6. SQLite history, local WebView experiment summaries and fixed-path reports. Live comparison requires keeping the view open.
 7. Clock-based sleep detection, energy loss, IRQ hint, hwmon, powercap and peripherals. Overnight fixture passed. No real suspend attempted.
 8. Six Rust and five frontend tests passed. Native WebView smoke test, UPower D-Bus, disk deltas, chart and active display rule verified or exercised. See benchmark notes for scope.
+
+## Hardware matrix and troubleshooting
+| Path | Evidence | Limits |
+|---|---|---|
+| EndeavourOS, Hyprland, Intel CPU, Intel and NVIDIA graphics | Real desktop, AC charging, PCI PM, battery and temperature | No physical discharge cycle or suspend performed |
+| NVIDIA runtime suspension | Live counters and synthetic PCI fixture | A desktop session overlapped a wake. No definitive attribution |
+| Two packs, missing packs, missing GPU, energy fallback | Automated fixtures | No physical hotplug tests |
+| AMD, integrated-only laptops, MUX changes, Ubuntu, Fedora, Debian | Generic provider paths where applicable | Untested hardware and distribution builds |
+| Sleep drain | Eight-hour synthetic interval | No confirmed wake attribution |
+
+If flow disappears, inspect power_now, voltage_now and current_now in Sensor Doctor. Allow at least a minute for an energy change. Health and discharge rate answer different questions. Runtime needs three valid samples in a discharge period. Missing powercap access is normal on restricted kernels. Keep the app unprivileged. Missing GPU entries may reflect firmware configuration. An enabled connector or USB power control set to on cannot establish waste. For an empty sleep page check older samples and ensure the app stayed open. A stale snapshot indicates that the worker is overdue. Restart if it persists.
+
+## Open work
+1. Add logind event boundaries, journal correlation, explicit unexpected-wake annotations and per-session reports. Today adjacent readings include awake time and a possible IRQ can be unrelated.
+2. Expand safe vendor support for GPU load, watts and temperature. Avoid guessing physical MUX position. No GPU management utility is called. No per-process network or precise wake frequency, USB watts or exact application watts. Descriptor scans stop at 1,024 entries per PID. Service detection only sees selected running processes.
+3. Add persistent diagnostic events, sustained workload rules, time weighting, experiment migration from WebView storage to SQLite, storage batching and selectable history ranges. Current history stores selected sensor data. The energy fallback appears at measurement boundaries. One backlight is tracked. A CPU match cannot prove equivalent workloads.
+4. Exercise full interactive experiments, exports and multi-hour idle on more machines. Confirm packaging in a clean Arch chroot and target distributions. Review dependency licenses and set private security contacts before public distribution.
+
+## Release checks
+The native executable and extracted AppImage each persisted two samples in a 14-second startup check before the test timeout ended them. The capture build exited normally after producing screenshots. Direct AppImage mounting was denied by FUSE in this session. The deb was built but never installed. The local PKGBUILD passed shell syntax checking only. CI has not run on GitHub. No packages were published.
+9. Added contributor docs, real WebView screenshots, benchmark, CI, packaging and interview guide. Preview only.

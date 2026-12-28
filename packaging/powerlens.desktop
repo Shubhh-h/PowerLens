@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=PowerLens
+Type=Application
+Exec=powerlens
+Icon=powerlens
+Categories=System;Monitor;
+Terminal=false

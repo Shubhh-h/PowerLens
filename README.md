@@ -1,0 +1,43 @@
+# PowerLens
+An offline Linux desktop utility for investigating short battery life, heat and graphics devices that stay awake. Start with a finding, inspect the kernel evidence and test one change at a time. This is an unpublished MIT preview.
+
+![Sensor Doctor on EndeavourOS](docs/sensors.png)
+
+## Run
+On a compatible x86-64 EndeavourOS desktop, run the supplied powerlens executable as your normal user. The native build dynamically links system libraries including WebKitGTK 4.1 and SQLite. For an AppImage on systems without FUSE use an empty directory and run the following.
+
+```sh
+./PowerLens_0.1.0_amd64.AppImage --appimage-extract
+./squashfs-root/AppRun
+```
+
+### Build from checkout
+Use recent stable Rust, Node 24 or later, npm, a C toolchain, pkg-config, DBus, SQLite, GTK 3 and WebKitGTK 4.1 development files. On Arch check base-devel, rust, nodejs, npm, webkit2gtk-4.1, gtk3, dbus and sqlite. See the Ubuntu dependency list in the CI workflow. Initial dependency resolution and bundling require internet access. Runtime needs no network.
+
+```sh
+npm ci
+npm run build
+cargo build --release --locked --manifest-path src-tauri/Cargo.toml
+./src-tauri/target/release/powerlens
+```
+
+For local Arch packaging run `cd packaging && makepkg` from the checkout. To create Debian and AppImage bundles run `npx tauri build --bundles deb appimage`. Rebuild on your target distribution or an older compatible base. The Arch-built deb has no Debian compatibility guarantee.
+
+## Investigate a drain
+1. Open Overview. Charging watts describe flow into the pack. A wall meter is needed to measure total AC draw here.
+2. In Sensor Doctor expand a row to see source, status, confidence and timestamp. Check CPU & GPU for residency, Applications for CPU, disk deltas and open graphics handles, and Live monitoring for USB, network and display state.
+3. Unplug, keep a consistent workload and brightness, then record a baseline in Experiments. Close one optional client manually and record again. Keep the view open and use a 5–30 s interval. Review warnings before comparing. Save Markdown, JSON or CSV to the app data directory.
+4. For overnight observations leave PowerLens running across suspend. Check Sleep analysis after the next scan. History shows CPU and discharge over time. Expand samples for battery and graphics state.
+
+![Sleep analysis before the first recorded suspend](docs/sleep.png)
+
+## How it fits
+[PowerTOP](https://github.com/fenrus75/powertop) investigates wakeups and power behavior. [TLP](https://linrunner.de/tlp/) and [auto-cpufreq](https://github.com/AdnanHodzic/auto-cpufreq) manage power policy. [UPower](https://upower.freedesktop.org/) exposes power devices over D-Bus. [Mission Center](https://missioncenter.io/) monitors system resources and [nvtop](https://github.com/Syllo/nvtop) focuses on GPU workloads. PowerLens combines source-level troubleshooting, explicit uncertainty and repeatable manual comparisons in one read-only workflow.
+
+## Privacy and architecture
+Rust reads sysfs, procfs and the running UPower service. Tauri delivers snapshots to a bundled React and Tailwind interface. SQLite stores selected time series under `$XDG_DATA_HOME/org.powerlens.desktop` (normally ~/.local/share/org.powerlens.desktop). App names and PIDs appear live only. No telemetry, accounts, automatic tuning or shell execution. Reports and databases are unencrypted. Up to 40 run summaries and preferences live in local WebView storage. Deleting summaries leaves exported files intact.
+
+## Verification and contributions
+Run `npm test`, then in src-tauri run `cargo test --locked`, `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`. The optional capture feature opens the actual desktop app, saves its visible WebView after 14 seconds to overview.png in the working directory and exits. Review for private information before sharing.
+
+See [hardware, troubleshooting and roadmap](PROJECT_STATUS.md), [design](ARCHITECTURE.md), [benchmark](BENCHMARK.md), [interview guide](LEARNING_GUIDE.md) and [contributor guide](CONTRIBUTING.md).

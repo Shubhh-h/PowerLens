@@ -1,0 +1,22 @@
+# Local checkout build. Run makepkg from packaging/.
+pkgname=powerlens
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Read-only Linux power diagnostics'
+arch=('x86_64')
+license=('MIT')
+depends=('webkit2gtk-4.1' 'gtk3' 'sqlite' 'dbus')
+makedepends=('rust' 'npm' 'nodejs' 'pkgconf')
+build() {
+  cd "$startdir/.."
+  npm ci
+  npm run build
+  cargo build --release --locked --manifest-path src-tauri/Cargo.toml
+}
+package() {
+  cd "$startdir/.."
+  install -Dm755 src-tauri/target/release/powerlens "$pkgdir/usr/bin/powerlens"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/powerlens/LICENSE"
+  install -Dm644 packaging/powerlens.desktop "$pkgdir/usr/share/applications/powerlens.desktop"
+  install -Dm644 src-tauri/icons/icon.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/powerlens.png"
+}

@@ -1,0 +1,2 @@
+# Contributing
+Build from the README, then run the workflow checks locally. Include the kernel ABI reference and a small, synthetic regression fixture with each new provider. Document units, reset behavior and unsupported states. Compare runtime accounting before and after collecting data on a suspended device. Avoid adding polling tools or privileges. Keep process names out of persisted records. Submit focused patches under MIT.
