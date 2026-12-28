@@ -1,66 +1,82 @@
 #[cfg(feature = "capture")]
 mod capture;
+mod recorder;
+mod sampler;
 mod store;
-use powerlens::{sensor::Rows, Monitor};
-use std::sync::{
-    atomic::{AtomicU64, Ordering},
-    Mutex,
-};
+use powerlens::{Monitor, Profile};
+use std::sync::Mutex;
 use tauri::Manager;
-static LATEST: Mutex<Rows> = Mutex::new(Vec::new());
-static PERIOD: AtomicU64 = AtomicU64::new(10);
-#[tauri::command]
-fn snapshot(seconds: u64) -> Result<Rows, String> {
-    if ![5, 10, 30, 60].contains(&seconds) {
-        return Err("Invalid sample period".into());
+use webkit2gtk::{CacheModel, HardwareAccelerationPolicy, SettingsExt, WebContextExt, WebViewExt};
+
+// The single local utility window has no WebGL or video surfaces.
+fn configure_view(app: &tauri::App) -> tauri::Result<()> {
+    if let Some(window) = app.get_webview_window("main") {
+        window.with_webview(|view| {
+            let webview = view.inner();
+            if let Some(context) = webview.context() {
+                context.set_cache_model(CacheModel::DocumentViewer);
+            }
+            if let Some(settings) = webview.settings() {
+                settings.set_enable_webgl(false);
+                settings.set_enable_webaudio(false);
+                settings.set_enable_page_cache(false);
+                settings.set_hardware_acceleration_policy(HardwareAccelerationPolicy::Never);
+            }
+        })?;
     }
-    PERIOD.store(seconds, Ordering::Relaxed);
-    Ok(LATEST.lock().map_err(|_| "Sampler failed")?.clone())
+    Ok(())
 }
+
 fn main() {
-    if std::env::args().nth(1).as_deref() == Some("--benchmark") {
+    let arg = std::env::args().nth(1);
+    if arg.as_deref() == Some("--record") {
+        if let Err(e) = recorder::run() {
+            eprintln!("PowerLens recorder failed: {e}");
+            std::process::exit(1);
+        }
+        return;
+    }
+    if let Some(mode @ ("--benchmark" | "--benchmark-full")) = arg.as_deref() {
+        let profile = if mode == "--benchmark-full" {
+            Profile::Detail
+        } else {
+            Profile::Overview
+        };
         let mut monitor = Monitor::default();
         let start = std::time::Instant::now();
         for _ in 0..30 {
-            std::hint::black_box(monitor.sample());
+            std::hint::black_box(monitor.sample_for(profile));
         }
         println!("30 scans in {:?}", start.elapsed());
         return;
     }
+    // WebKit selects a renderer before the WebView settings callback.
+    // Set defaults for this process only, before launching any worker or GTK.
+    for name in [
+        "WEBKIT_DISABLE_DMABUF_RENDERER",
+        "WEBKIT_DISABLE_COMPOSITING_MODE",
+    ] {
+        if std::env::var_os(name).is_none() {
+            std::env::set_var(name, "1")
+        }
+    }
     tauri::Builder::default()
         .setup(|app| {
+            configure_view(app)?;
             #[cfg(feature = "capture")]
             capture::capture(app.handle().clone());
             let dir = app.path().app_local_data_dir()?;
             std::fs::create_dir_all(&dir)?;
+            app.manage(recorder::desktop_guard(&dir)?);
             let path = dir.join("history.db");
             let db = rusqlite::Connection::open(&path)?;
             store::init(&db)?;
             app.manage(store::Store(Mutex::new(rusqlite::Connection::open(path)?)));
-            std::thread::spawn(move || {
-                let mut m = Monitor::default();
-                loop {
-                    let mut rows = m.sample();
-                    if let Err(e) = store::save(&db, &rows) {
-                        powerlens::sensor::add(
-                            &mut rows,
-                            "System · Storage error",
-                            Some(e.to_string()),
-                            "",
-                            "SQLite",
-                            "Unavailable",
-                        )
-                    }
-                    *LATEST.lock().unwrap() = rows;
-                    std::thread::sleep(std::time::Duration::from_secs(
-                        PERIOD.load(Ordering::Relaxed),
-                    ))
-                }
-            });
+            app.manage(sampler::start(db)?);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            snapshot,
+            sampler::watch,
             store::history,
             export_report
         ])

@@ -1,6 +1,6 @@
 {
   "productName": "PowerLens",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "org.powerlens.desktop",
   "build": { "frontendDist": "../dist", "beforeBuildCommand": "npm run build" },
   "app": {

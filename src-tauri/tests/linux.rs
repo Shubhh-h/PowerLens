@@ -49,3 +49,17 @@ fn packs() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert!(sample(62).is_empty())
 }
+
+#[test]
+fn background_avoids_task_history_and_overview_avoids_handles() {
+    use powerlens::Profile;
+    let mut m = Monitor::default();
+    let background = m.sample_for(Profile::Background);
+    assert!(!background.iter().any(|v| v.id.starts_with("App ")));
+    assert!(background.iter().any(|v| v.source.contains("UPower")));
+    let overview = m.sample_for(Profile::Overview);
+    assert!(!overview
+        .iter()
+        .any(|v| v.id.contains("· Handle") || v.id.contains("· Disk read")));
+    assert!(overview.iter().any(|v| v.id == "System · Kernel"));
+}

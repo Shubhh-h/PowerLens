@@ -2,7 +2,7 @@ import { History } from "./History";
 import { diagnose, stale } from "./rules";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import "./style.css";
 export type Metric = {
   id: string;
@@ -26,6 +26,25 @@ const pages = [
   "History",
   "Settings",
 ];
+const views = [
+  "overview",
+  "live",
+  "battery",
+  "compute",
+  "sleep",
+  "apps",
+  "doctor",
+  "experiments",
+  "history",
+  "settings",
+];
+type Snapshot = {
+  time: number;
+  rows: Metric[];
+  missing: number;
+  detailed: boolean;
+};
+const empty: Snapshot = { time: 0, rows: [], missing: 0, detailed: false };
 const patterns = [
   /^System/,
   /./,
@@ -56,7 +75,7 @@ export function display(m?: Metric) {
 }
 function App() {
   const [page, go] = useState(0),
-    [rows, set] = useState<Metric[]>([]),
+    [sample, set] = useState<Snapshot>(empty),
     [error, fail] = useState(""),
     [query, filter] = useState(""),
     [period, change] = useState(Number(localStorage.period || 10)),
@@ -67,39 +86,50 @@ function App() {
   }, [theme]);
   useEffect(() => {
     localStorage.period = period;
-    let active = true,
-      t: number;
-    async function poll() {
-      let sec = document.hidden ? 60 : period;
-      try {
-        const result = await invoke<Metric[]>("snapshot", { seconds: sec });
-        if (!active) return;
-        set(
-          result.map((m) =>
-            stale(m.time, Date.now() / 1000)
-              ? {
-                  ...m,
-                  value: null,
-                  status: "Stale",
-                  confidence: "Unknown",
-                  error: "Sampler overdue. Reopen the app if this persists.",
-                }
-              : m,
-          ),
-        );
-        fail("");
-        if (!result.length) sec = 1;
-      } catch (e) {
-        fail(String(e));
+    let generation = 0;
+    let timer: number;
+    function subscribe() {
+      clearTimeout(timer);
+      const current = ++generation;
+      const view = document.hidden ? "hidden" : views[page];
+      function expired() {
+        if (current !== generation) return;
+        set((s) => ({
+          ...s,
+          rows: s.rows.map((m) => ({
+            ...m,
+            value: null,
+            status: "Stale",
+            confidence: "Unknown",
+            error: "Sampler overdue.",
+          })),
+        }));
+        fail("Sampler overdue. Reopen PowerLens if this persists.");
       }
-      if (active) t = window.setTimeout(poll, sec * 1000);
+      if (view !== "hidden") timer = window.setTimeout(expired, 125000);
+      const sink = new Channel<Snapshot>((next) => {
+        if (current !== generation) return;
+        clearTimeout(timer);
+        set(next);
+        fail("");
+        timer = window.setTimeout(
+          expired,
+          Math.max(0, next.time * 1000 + 125000 - Date.now()),
+        );
+      });
+      invoke("watch", { view, seconds: period, sink }).catch((e) => {
+        if (current === generation) fail(String(e));
+      });
     }
-    poll();
+    subscribe();
+    document.addEventListener("visibilitychange", subscribe);
     return () => {
-      active = false;
-      clearTimeout(t);
+      generation++;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", subscribe);
     };
-  }, [period]);
+  }, [period, page]);
+  const { rows, time } = sample;
   const find = (s: string) =>
     rows.find((x) => x.id.endsWith("· " + s) && x.value !== null);
   const subset = rows.filter(
@@ -134,13 +164,13 @@ function App() {
         <header className="flex justify-between items-center">
           <h1>{pages[page]}</h1>
           <small>
-            {rows.length
-              ? "●  " + new Date(rows[0].time * 1000).toLocaleTimeString()
+            {time
+              ? "●  " + new Date(time * 1000).toLocaleTimeString()
               : "Reading sensors…"}
           </small>
         </header>
         {error && <p role="alert">{error}</p>}
-        {rows.length > 0 && stale(rows[0].time, Date.now() / 1000) && (
+        {time > 0 && stale(time, Date.now() / 1000) && (
           <p role="alert">Stale · last snapshot expired</p>
         )}
         {page === 0 && (
@@ -212,8 +242,7 @@ function App() {
                 </section>
               ))}
             <button onClick={() => go(6)}>
-              Inspect {rows.filter((x) => x.value === null).length} missing
-              readings →
+              Inspect {sample.missing} missing readings →
             </button>
           </>
         )}
@@ -236,7 +265,7 @@ function App() {
           </section>
         )}
         {[4, 7, 8, 9].includes(page) && (
-          <History key={page} page={page} time={rows[0]?.time ?? 0} />
+          <History key={page} page={page} time={time} />
         )}
         {page < 7 && (
           <>
@@ -248,6 +277,9 @@ function App() {
                 value={query}
                 onChange={(e) => filter(e.target.value)}
               />
+            )}
+            {[1, 5, 6].includes(page) && !sample.detailed && (
+              <p>Collecting process details at the next scan…</p>
             )}
             {!subset.length && <p>No matching readings yet.</p>}
             {subset.map((m, i) => (

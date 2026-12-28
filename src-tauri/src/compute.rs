@@ -1,9 +1,16 @@
-use crate::sensor::*;
+use crate::{sensor::*, Profile};
 use std::collections::HashMap;
 #[derive(Default)]
 pub struct Compute {
     prev: HashMap<String, (u64, u64)>,
     states: HashMap<String, String>,
+    tasks: HashMap<(u32, u64), Task>,
+}
+
+#[derive(Default)]
+struct Task {
+    ticks: u64,
+    disk: Option<u64>,
 }
 impl Compute {
     fn delta(&mut self, r: &mut Rows, id: &str, a: u64, b: u64, p: &str) -> Option<u64> {
@@ -24,7 +31,7 @@ impl Compute {
             None
         }
     }
-    pub fn scan(&mut self, r: &mut Rows) {
+    pub fn scan(&mut self, r: &mut Rows, profile: Profile) {
         let mut ticks = None;
         for line in read("/proc/stat")
             .unwrap_or_default()
@@ -90,7 +97,11 @@ impl Compute {
             }
         }
         let nodes = self.graphics(r, "/sys/bus/pci/devices");
-        self.processes(r, ticks, nodes);
+        if profile == Profile::Background {
+            self.tasks.clear();
+        } else {
+            self.processes(r, ticks, &nodes, profile == Profile::Detail);
+        }
     }
     fn graphics(&mut self, r: &mut Rows, root: &str) -> Vec<(String, String)> {
         let mut nodes = vec![];
@@ -123,7 +134,9 @@ impl Compute {
                 "Measured",
             );
             let pm = format!("{p}/power");
-            if let Some(s) = raw(r, &format!("{id} · State"), &format!("{pm}/runtime_status")) {
+            let state = raw(r, &format!("{id} · State"), &format!("{pm}/runtime_status"));
+            let active = state.as_deref() == Some("active");
+            if let Some(s) = state {
                 seen.push(id.clone());
                 if let Some(old) = self.states.insert(id.clone(), s.clone()) {
                     if old != s {
@@ -156,7 +169,9 @@ impl Compute {
                 self.delta(r, &format!("{id} · Active share"), a, b, &pm);
             }
             for node in files(&format!("{p}/drm")) {
-                if node.starts_with("card") {
+                // Only enumerate DRM node names while suspended. Never ask a sleeping
+                // or unknown device to report connector state.
+                if active && node.starts_with("card") {
                     for connector in files(&format!("{p}/drm/{node}"))
                         .iter()
                         .filter(|x| x.starts_with(&format!("{node}-")))
@@ -176,27 +191,30 @@ impl Compute {
             .retain(|k, _| !k.starts_with("GPU ") || seen.iter().any(|id| k.starts_with(id)));
         nodes
     }
-    fn processes(&mut self, r: &mut Rows, ticks: Option<u64>, nodes: Vec<(String, String)>) {
+    fn processes(
+        &mut self,
+        r: &mut Rows,
+        ticks: Option<u64>,
+        nodes: &[(String, String)],
+        detail: bool,
+    ) {
         let mut io = vec![];
         let mut top = vec![];
-        let mut current = HashMap::new();
-        for pid in files("/proc")
-            .into_iter()
-            .filter(|x| x.parse::<u32>().is_ok())
-        {
+        let mut current = HashMap::with_capacity(self.tasks.len());
+        // The common path only needs CPU time, PID identity and service names.
+        // Do not enumerate descriptors or read per-task I/O on the overview.
+        for entry in std::fs::read_dir("/proc").into_iter().flatten().flatten() {
+            let Ok(pid) = entry.file_name().to_string_lossy().parse::<u32>() else {
+                continue;
+            };
             let path = format!("/proc/{pid}");
             let Ok(stat) = read(&format!("{path}/stat")) else {
                 continue;
             };
-            let Some((head, tail)) = stat.rsplit_once(") ") else {
+            let Some((name, start, cpu)) = task_stat(&stat) else {
                 continue;
             };
-            let f: Vec<_> = tail.split_whitespace().collect();
-            if f.len() < 20 {
-                continue;
-            }
-            let name = head.split_once('(').map(|x| x.1).unwrap_or("?");
-            let label = format!("App {name} ({pid})");
+            let label = || format!("App {name} ({pid})");
             if matches!(
                 name,
                 "tlp" | "power-profiles-" | "auto-cpufreq" | "tuned" | "upowerd" | "thermald"
@@ -210,35 +228,21 @@ impl Compute {
                     "Measured",
                 )
             }
-            let key = format!("pid{pid}-{}", f[19]);
-            let cpu =
-                f[11].parse::<u64>().unwrap_or_default() + f[12].parse::<u64>().unwrap_or_default();
-            if let (Some(dt), Some((old, _))) = (ticks, self.prev.get(&key)) {
-                if cpu > *old {
-                    top.push((cpu - *old, dt, label.clone()))
+            let key = (pid, start);
+            let previous = self.tasks.get(&key);
+            if let (Some(dt), Some(old)) = (ticks, previous) {
+                if cpu > old.ticks {
+                    top.push((cpu - old.ticks, dt, label()))
                 }
             }
-            current.insert(key.clone(), (cpu, 0));
-            if let Ok(stats) = read(&format!("{path}/io")) {
-                let get = |prefix: &str| {
-                    stats
-                        .lines()
-                        .find_map(|l| l.strip_prefix(prefix)?.trim().parse::<u64>().ok())
-                };
-                if let Some(bytes) = get("read_bytes:")
-                    .zip(get("write_bytes:"))
-                    .and_then(|(a, b)| a.checked_add(b))
-                {
-                    let io_key = format!("{key}:io");
-                    if let Some((old, _)) = self.prev.get(&io_key) {
-                        if bytes > *old {
-                            io.push((bytes - *old, label.clone()))
-                        }
-                    }
-                    current.insert(io_key, (bytes, 0));
+            let disk = if detail { disk_bytes(&path) } else { None };
+            if let (Some(old), Some(bytes)) = (previous.and_then(|p| p.disk), disk) {
+                if bytes > old {
+                    io.push((bytes - old, label()))
                 }
             }
-            if !nodes.is_empty() {
+            current.insert(key, Task { ticks: cpu, disk });
+            if detail && !nodes.is_empty() {
                 let mut held = std::collections::BTreeSet::new();
                 for fd in std::fs::read_dir(format!("{path}/fd"))
                     .into_iter()
@@ -258,7 +262,7 @@ impl Compute {
                 for gpu in held {
                     add(
                         r,
-                        &format!("{label} · Handle {gpu}"),
+                        &format!("{} · Handle {gpu}", label()),
                         Some("Open".into()),
                         "",
                         &format!("{path}/fd"),
@@ -267,8 +271,7 @@ impl Compute {
                 }
             }
         }
-        self.prev.retain(|k, _| !k.starts_with("pid"));
-        self.prev.extend(current);
+        self.tasks = current;
         io.sort_unstable_by(|a, b| b.cmp(a));
         for (bytes, label) in io.into_iter().take(8) {
             add(
@@ -293,6 +296,37 @@ impl Compute {
         }
     }
 }
+// comm can include spaces, newlines and ')' characters. Fields 14/15 and
+// 22 are utime/stime and starttime. Include the latter to tolerate PID reuse.
+fn task_stat(stat: &str) -> Option<(&str, u64, u64)> {
+    let (head, tail) = stat.rsplit_once(") ")?;
+    let name = head.split_once('(')?.1;
+    let mut fields = tail.split_ascii_whitespace();
+    let user = fields.nth(11)?.parse::<u64>().ok()?;
+    let system = fields.next()?.parse().ok()?;
+    let start = fields.nth(6)?.parse().ok()?;
+    Some((name, start, user.checked_add(system)?))
+}
+
+fn disk_bytes(path: &str) -> Option<u64> {
+    let stats = read(&format!("{path}/io")).ok()?;
+    let get = |prefix: &str| {
+        stats
+            .lines()
+            .find_map(|line| line.strip_prefix(prefix)?.trim().parse::<u64>().ok())
+    };
+    get("read_bytes:")?.checked_add(get("write_bytes:")?)
+}
+
+#[test]
+fn process_stat_fields() {
+    assert_eq!(
+        task_stat("19 (my ) app) R 1 2 3 4 5 6 7 8 9 10 23 7 0 0 0 0 0 0 556 0"),
+        Some(("my ) app", 556, 30))
+    );
+    assert!(task_stat("12 (gone) S 1").is_none());
+}
+
 #[test]
 fn suspended_fixture() {
     let base = std::env::temp_dir().join(format!("gpu-test-{}", std::process::id()));
@@ -313,6 +347,9 @@ fn suspended_fixture() {
     ] {
         std::fs::write(gpu.join(k), v).unwrap()
     }
+    let connector = gpu.join("drm/card7/card7-eDP-1");
+    std::fs::create_dir_all(&connector).unwrap();
+    std::fs::write(connector.join("enabled"), "enabled").unwrap();
     c.graphics(&mut r, root);
     std::fs::write(gpu.join("power/runtime_suspended_time"), "40").unwrap();
     c.graphics(&mut r, root);
@@ -322,6 +359,15 @@ fn suspended_fixture() {
     assert!(r
         .iter()
         .any(|m| m.id.ends_with("Active share") && m.value.as_deref() == Some("0.00")));
+    assert!(!r.iter().any(|m| m.id.contains("Output")));
+    std::fs::write(gpu.join("power/runtime_status"), "unsupported").unwrap();
+    c.graphics(&mut r, root);
+    assert!(!r.iter().any(|m| m.id.contains("Output")));
+    std::fs::write(gpu.join("power/runtime_status"), "active").unwrap();
+    c.graphics(&mut r, root);
+    assert!(r
+        .iter()
+        .any(|m| m.id.contains("Output") && m.value.as_deref() == Some("enabled")));
     std::fs::remove_dir_all(&base).unwrap();
     c.graphics(&mut vec![], root);
     assert!(c.states.is_empty())

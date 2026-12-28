@@ -52,7 +52,7 @@ export function diagnose(rows: Metric[]) {
         return note(
           "High graphics residency",
           "Runtime PM reported mostly active time. " +
-            (holder?.id ?? "No matching handle observed."),
+            (holder?.id ?? "Check Applications for open graphics handles."),
           "Check external displays and graphics workloads.",
           "Repeat at idle with one optional application closed.",
           "A display GPU may need to stay active. A handle does not prove rendering.",

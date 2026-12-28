@@ -5,17 +5,20 @@ import { compare, Point, report, Run, summarize, watts } from "./compare";
 const date = (t: number) => new Date(t * 1000).toLocaleString();
 export function History({ time, page }: { time: number; page: number }) {
   const [points, set] = useState<Point[]>([]),
+    [expanded, expand] = useState<number>(),
     [days, retain] = useState(7),
     [error, fail] = useState(""),
     [before, older] = useState<number>(),
     [runs, save] = useState<Run[]>(JSON.parse(localStorage.runs || "[]")),
     [start, begin] = useState<number>(+localStorage.start || 0);
-  async function load(days?: number) {
+  async function load(days?: number, active = () => true) {
     try {
       const r = await invoke<{ entries: string[]; days: number }>("history", {
         days,
         before,
+        settingsOnly: page === 9,
       });
+      if (!active()) return;
       set(r.entries.map((s) => JSON.parse(s)));
       retain(r.days);
     } catch (e) {
@@ -23,8 +26,13 @@ export function History({ time, page }: { time: number; page: number }) {
     }
   }
   useEffect(() => {
-    load();
-  }, [time, before]);
+    if (page === 7 && !start) return;
+    let alive = true;
+    load(undefined, () => alive);
+    return () => {
+      alive = false;
+    };
+  }, [page === 9 || before ? 0 : time, before, start, page]);
   useEffect(() => {
     if (page === 7 && start && points.length && points[0].time >= start + 300) {
       const available = points.filter((x) => x.time >= start).reverse();
@@ -162,25 +170,31 @@ export function History({ time, page }: { time: number; page: number }) {
         Latest
       </button>
       <button
-        disabled={points.length < 600}
+        disabled={points.length < 120}
         onClick={() => older(points.at(-1)?.time)}
       >
         Older samples
       </button>
       {!list.length && <p>No recorded intervals on this page.</p>}
       {list.map((p) => (
-        <details key={p.time}>
-          <summary>
+        <details key={p.time} open={expanded === p.time}>
+          <summary
+            onClick={(event) => {
+              event.preventDefault();
+              expand(expanded === p.time ? undefined : p.time);
+            }}
+          >
             {date(p.time)}{" "}
             <b>
               {watts(p)?.toFixed(2) ?? "—"} W · {p.cpu ?? "—"}% CPU
             </b>
           </summary>
-          {Object.entries(p).map(([k, v]) => (
-            <div key={k}>
-              {k}　{v}
-            </div>
-          ))}
+          {expanded === p.time &&
+            Object.entries(p).map(([k, v]) => (
+              <div key={k}>
+                {k}　{v}
+              </div>
+            ))}
         </details>
       ))}
     </>

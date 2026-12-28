@@ -44,9 +44,8 @@ pub fn inventory(r: &mut Rows) {
     }
 }
 // Query the unique owner so a missing UPower daemon is never activated.
-pub fn on_battery() -> Result<bool, dbus::Error> {
-    use dbus::blocking::{stdintf::org_freedesktop_dbus::Properties, Connection};
-    let bus = Connection::new_system()?;
+pub fn on_battery(bus: &dbus::blocking::Connection) -> Result<bool, dbus::Error> {
+    use dbus::blocking::stdintf::org_freedesktop_dbus::Properties;
     let timeout = std::time::Duration::from_millis(300);
     let (owner,): (String,) = bus
         .with_proxy("org.freedesktop.DBus", "/org/freedesktop/DBus", timeout)

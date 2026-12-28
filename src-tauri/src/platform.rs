@@ -5,7 +5,7 @@ pub fn devices(r: &mut Rows) {
         if let Some(v) = number(
             r,
             "Display · Brightness",
-            &format!("{base}/actual_brightness"),
+            &format!("{base}/brightness"),
             "steps",
             1.,
             1e9,
@@ -14,13 +14,6 @@ pub fn devices(r: &mut Rows) {
                 break;
             }
         }
-    }
-    for d in files("/sys/class/drm").iter().filter(|d| d.contains('-')) {
-        raw(
-            r,
-            &format!("Display · {d}"),
-            &format!("/sys/class/drm/{d}/enabled"),
-        );
     }
     for d in files("/sys/bus/usb/devices")
         .iter()

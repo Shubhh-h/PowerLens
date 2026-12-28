@@ -7,12 +7,22 @@ An offline Linux desktop utility for investigating short battery life, heat and 
 On a compatible x86-64 EndeavourOS desktop, run the supplied powerlens executable as your normal user. The native build dynamically links system libraries including WebKitGTK 4.1 and SQLite. For an AppImage on systems without FUSE use an empty directory and run the following.
 
 ```sh
-./PowerLens_0.1.0_amd64.AppImage --appimage-extract
+./PowerLens_0.1.1_amd64.AppImage --appimage-extract
 ./squashfs-root/AppRun
 ```
 
+### Record without a window
+
+Use `./powerlens --record` in a terminal for long observations. The recorder stays in the foreground, saves one history sample every ten seconds and needs no display server. It skips the WebView, process list, process disk counters and GPU handle checks. Leave the terminal open. Press Ctrl+C to stop, or launch the desktop app to review the same user's History. The recorder yields to a running desktop on its next tick. Nothing is installed as a service.
+
+### Monitoring overhead
+
+Overview keeps its default ten-second period. Live monitoring, Applications and Sensor Doctor request detailed process inspection. Give disk counters two detailed samples to establish a delta. A hidden window requests 60-second recording without process scanning when the WebView reports that it is hidden. For the smallest memory footprint, use the recorder.
+
+The collector never opens a GPU device node or calls a vendor management utility. It skips connector reads on GPUs whose runtime state is suspended or unknown. The desktop requests software rendering locally. An active GPU alone cannot identify its client. See [the benchmark and NVIDIA checks](BENCHMARK.md) for per-run observations and uncertainty.
+
 ### Build from checkout
-Use recent stable Rust, Node 24 or later, npm, a C toolchain, pkg-config, DBus, SQLite, GTK 3 and WebKitGTK 4.1 development files. On Arch check base-devel, rust, nodejs, npm, webkit2gtk-4.1, gtk3, dbus and sqlite. See the Ubuntu dependency list in the CI workflow. Initial dependency resolution and bundling require internet access. Runtime needs no network.
+Use current stable Rust (at least 1.89), Node 24 or later, npm, a C toolchain, pkg-config, DBus, SQLite, GTK 3 and WebKitGTK 4.1 development files. On Arch check base-devel, rust, nodejs, npm, webkit2gtk-4.1, gtk3, dbus and sqlite. See the Ubuntu dependency list in the CI workflow. Initial dependency resolution and bundling require internet access. Runtime needs no network.
 
 ```sh
 npm ci
@@ -38,6 +48,6 @@ For local Arch packaging run `cd packaging && makepkg` from the checkout. To cre
 Rust reads sysfs, procfs and the running UPower service. Tauri delivers snapshots to a bundled React and Tailwind interface. SQLite stores selected time series under `$XDG_DATA_HOME/org.powerlens.desktop` (normally ~/.local/share/org.powerlens.desktop). App names and PIDs appear live only. No telemetry, accounts, automatic tuning or shell execution. Reports and databases are unencrypted. Up to 40 run summaries and preferences live in local WebView storage. Deleting summaries leaves exported files intact.
 
 ## Verification and contributions
-Run `npm test`, then in src-tauri run `cargo test --locked`, `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`. The optional capture feature opens the actual desktop app, saves its visible WebView after 14 seconds to overview.png in the working directory and exits. Review for private information before sharing.
+Run `npm test` and `python3 -m unittest discover -s tools`, then in src-tauri run `cargo test --locked`, `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`. The optional capture feature opens the actual desktop app, saves its visible WebView after 14 seconds to overview.png in the working directory and exits. Review for private information before sharing.
 
 See [hardware, troubleshooting and roadmap](PROJECT_STATUS.md), [design](ARCHITECTURE.md), [benchmark](BENCHMARK.md), [interview guide](LEARNING_GUIDE.md) and [contributor guide](CONTRIBUTING.md).

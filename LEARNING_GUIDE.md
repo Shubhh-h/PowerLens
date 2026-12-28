@@ -19,7 +19,7 @@ PCI runtime active and suspended times work similarly. An enabled display can re
 Linux CLOCK_BOOTTIME includes suspend. CLOCK_MONOTONIC excludes it. The change in their difference approximates suspended seconds without relying on the wall clock. The nearest battery samples also include awake time. A four Wh decrease over eight hours gives about 0.5 W. A wake IRQ is a lead, and the tool cannot infer whether waking was intentional.
 
 ## Rust ownership and scheduling
-Monitor owns previous observations. Only its worker mutates them. The worker publishes a complete vector through a mutex after collecting data, keeping file I/O outside the critical section. The atomic interval is independent of the vector. SQLite WAL lets a second connection read history during writes. Consider how a slow D-Bus response or thousands of open descriptors affects latency. Explain why a bounded history cannot guarantee 30 days at five-second resolution.
+Monitor owns previous observations. Only its worker mutates them. A bounded queue carries view and period changes to the worker. The worker publishes just the rows for the selected view over a Tauri channel. It sleeps until either a subscription arrives or the next sample is due. SQLite WAL lets a second connection read history during writes. Consider how a slow D-Bus response or thousands of open descriptors affects latency. Explain why a bounded history cannot guarantee 30 days at five-second resolution.
 
 ## Practise explaining these decisions
 1. Why prefer a missing value to zero? Zero contributes to an average and can imply infinite runtime.
@@ -27,3 +27,14 @@ Monitor owns previous observations. Only its worker mutates them. The worker pub
 3. Why resist adding privileged monitoring? Wider visibility brings a larger attack surface and may alter the device under test.
 4. How would you test a new provider? Introduce a fixture root, record expected units and failure cases, then measure runtime counters with and without the collector on real hardware.
 5. Where could the design improve? Replace polling with logind sleep signals, separate process scans from the faster battery loop and retain time-weighted evidence windows for rules.
+
+## How would you prove a monitor is inexpensive?
+Measure the observer. A 30-scan loop isolates the collector and exaggerates how often it runs. An idle window also pays for GTK, the renderer, IPC and SQLite. Record both. Compare equal-length windows after the same warm-up and alternate the order. Track unrelated machine load, plug state, interval and sample count. Keep a trial where the GPU began active separate from a clean suspend trial.
+
+For every stable process in the app tree, add the change in user ticks and system ticks. Divide the result by clock ticks per second and elapsed seconds, then multiply by 100 for percent of one logical CPU. PSS apportions shared memory across processes. Summing RSS instead would count shared pages multiple times. A short trial with no measurable ticks provides an upper bound at that resolution. It cannot establish zero CPU cost.
+
+## How could a GPU wake be missed?
+Imagine the GPU is suspended at both endpoints but spent 40 ms active in between. Checking only the strings misses that wake. Compare runtime_active_time and runtime_suspended_time as well. Require suspended time to advance by about the wall duration. Missing counters, resets and a GPU active before launch cannot support a wake-free result. Even a positive increment needs a control window, because other programs can use the GPU. Reading a descriptor link indicates a client. It does not establish that the client submitted work.
+
+## Why keep different sampling paths?
+Enumerating every process's descriptors costs roughly the total number of visible descriptors. Overview can detect a busy process using two reads of its stat file without visiting those descriptors. Applications opts into the additional data. The CLI recorder omits both paths. Skipping unavailable counters must also invalidate the previous baseline, or the first displayed I/O delta could span hours.

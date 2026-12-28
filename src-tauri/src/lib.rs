@@ -3,8 +3,15 @@ pub mod compute;
 pub mod inventory;
 pub mod platform;
 pub mod sensor;
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Profile {
+    Overview,
+    Detail,
+    Background,
+}
 #[derive(Default)]
 pub struct Monitor {
+    bus: Option<dbus::blocking::Connection>,
     packs: battery::Packs,
     cpu: compute::Compute,
     last: Option<(f64, sensor::Rows)>,
@@ -12,7 +19,10 @@ pub struct Monitor {
 }
 impl Monitor {
     pub fn sample(&mut self) -> sensor::Rows {
-        let mut r = vec![];
+        self.sample_for(Profile::Overview)
+    }
+    pub fn sample_for(&mut self, profile: Profile) -> sensor::Rows {
+        let mut r = Vec::with_capacity(128);
         let sleep = platform::suspended();
         let previous = self.last.take();
         let gap = previous
@@ -22,11 +32,23 @@ impl Monitor {
         if gap.is_some() {
             *self = Self::default()
         }
-        inventory::inventory(&mut r);
+        if profile != Profile::Background {
+            inventory::inventory(&mut r);
+        }
+        if self.bus.is_none() {
+            self.bus = dbus::blocking::Connection::new_system().ok();
+        }
+        let on_battery = self
+            .bus
+            .as_ref()
+            .and_then(|bus| inventory::on_battery(bus).ok());
+        if on_battery.is_none() {
+            self.bus = None;
+        }
         sensor::add(
             &mut r,
             "AC · UPower on battery",
-            inventory::on_battery().ok().map(|x| x.to_string()),
+            on_battery.map(|x| x.to_string()),
             "",
             "System bus org.freedesktop.UPower.OnBattery",
             "Measured",
@@ -37,7 +59,7 @@ impl Monitor {
             &mut self.packs,
             sensor::now(),
         );
-        self.cpu.scan(&mut r);
+        self.cpu.scan(&mut r, profile);
         platform::devices(&mut r);
         if let (Some(dt), Some((_, old))) = (gap, previous) {
             platform::session(&old, &mut r, dt)
@@ -46,7 +68,12 @@ impl Monitor {
             (
                 s,
                 r.iter()
-                    .filter(|m| m.id.starts_with("Battery "))
+                    .filter(|m| {
+                        m.id.starts_with("Battery ")
+                            && ["Status", "capacity", "energy_now"]
+                                .iter()
+                                .any(|key| m.id.ends_with(key))
+                    })
                     .cloned()
                     .collect(),
             )

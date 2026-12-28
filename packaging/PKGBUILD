@@ -1,6 +1,6 @@
 # Local checkout build. Run makepkg from packaging/.
 pkgname=powerlens
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='Read-only Linux power diagnostics'
 arch=('x86_64')
