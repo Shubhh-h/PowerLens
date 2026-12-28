@@ -37,3 +37,8 @@ If flow disappears, inspect power_now, voltage_now and current_now in Sensor Doc
 
 ## 0.1.0 release checks
 The native executable and extracted AppImage each persisted two samples in a 14-second startup check before the test timeout ended them. The capture build exited normally after producing screenshots. Direct AppImage mounting was denied by FUSE in this session. The deb was built but never installed. The local PKGBUILD passed shell syntax checking only. CI has not run on GitHub. No packages were published.
+
+## 0.1.1 verification
+Eleven Rust tests, five frontend tests and four benchmark-harness tests passed locally. Rustfmt, Clippy with warnings denied, TypeScript compilation, Vite production build and shell syntax checks passed. The native release displayed real data on Hyprland and a private X11 screen. Recorder startup and desktop handoff locks were tested in disposable profiles. The benchmark used the original 0.1.0 hash and the new 0.1.1 native hash recorded in docs/measurements.json.
+
+The measurements cover short sessions with AC connected. The recorder has no process diagnostics. Field validation is still needed for battery-only runtime, external displays on sleeping GPUs, physical suspend/resume, long-term idle load, app navigation and releases on other distributions.
