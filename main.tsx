@@ -1,3 +1,4 @@
+import {diagnose,stale} from "./rules"
 import React,{useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {invoke} from '@tauri-apps/api/core'
@@ -21,6 +22,7 @@ const packs=rows.filter(m=>m.id.startsWith('Battery')&&m.id.endsWith('· Status'
 return <div className="flex min-h-screen"><aside><strong>ϟ PowerLens</strong>{pages.map((p,i)=><button key={p} aria-current={i===page?'page':undefined} onClick={()=>{go(i);filter('');window.scrollTo(0,0)}}>{p}</button>)}<footer>Local only · Read-only</footer></aside>
 <main className="flex-1 min-w-0"><header className="flex justify-between items-center"><h1>{pages[page]}</h1><small>{rows.length?'●  '+new Date(rows[0].time*1000).toLocaleTimeString():'Reading sensors…'}</small></header>
 {error&&<p role="alert">{error}</p>}
+{rows.length>0&&stale(rows[0].time,Date.now()/1000)&&<p role="alert">Stale · last snapshot expired</p>}
 {page===0&&<>
 <div className="grid gap-3 grid-cols-2 lg:grid-cols-3">
 {packs.map(pack=>{const get=(s:string)=>rows.find(x=>x.id===pack.id.replace(/Status$/,s));return <section key={pack.id}><small>{pack.id.split(' ·')[0]} / {pack.value}</small><h2>{display(get('capacity'))}</h2>{display(get('Flow'))} · pack flow</section>})}
@@ -28,6 +30,7 @@ return <div className="flex min-h-screen"><aside><strong>ϟ PowerLens</strong>{p
 <section><small>Processor load</small><h2>{find('cpu')?display(find('cpu')):'Sampling…'}</h2>All logical CPUs</section>
 {rows.filter(x=>x.id.endsWith('· State')).map(m=><section key={m.id}><small>{m.id.split(' ')[1]} graphics</small><h2>{display(m)}</h2>{m.id.split(' ')[2]}</section>)}</div>
 <p>{packs.some(x=>x.value==='Discharging')?'Discharge approximates load only on battery power.':'Whole-system consumption is unavailable from charging or idle batteries.'}</p>
+{diagnose(rows).map(d=><section key={d.evidence}><small>{d.severity} · {d.confidence} confidence</small><h3>{d.title}</h3>{d.evidence}<p>{d.reason} {d.step}</p><details><summary>How to verify</summary>{d.verify} {d.limit}</details></section>)}
 <button onClick={()=>go(6)}>Inspect {rows.filter(x=>x.value===null).length} missing readings →</button></>}
 {page===9&&<section>Theme <select value={theme} onChange={e=>choose(e.target.value)}>{['system','light','dark'].map(v=><option key={v}>{v}</option>)}</select> Sampling <select value={period} onChange={e=>change(+e.target.value)}>{[5,10,30,60].map(v=><option key={v} value={v}>{v} s</option>)}</select></section>}
 {page<7&&<><h3>{hints[page]}</h3>{page>0&&<input aria-label="Filter readings" placeholder="Filter readings…" value={query} onChange={e=>filter(e.target.value)}/>}

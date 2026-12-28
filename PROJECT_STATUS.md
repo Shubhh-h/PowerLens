@@ -2,3 +2,4 @@
 2. Added normalized readings and inventory. Permission mapping tested with synthetic errors.
 3. Battery, per-core and PCI sampling passed local and fixture tests. No GPU telemetry queries.
 4. Native snapshot IPC, navigation, theme and adaptive polling compile. History and comparison views pending.
+5. Evidence rules and Sensor Doctor. Thresholds are screening prompts only. Stale snapshot warning after 125 seconds.
