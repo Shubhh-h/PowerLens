@@ -5,6 +5,7 @@ pub struct Pack {
     status: String,
     anchor: Option<(u64, f64)>,
     rates: VecDeque<f64>,
+    last_rate: Option<u64>,
 }
 pub type Packs = HashMap<String, Pack>;
 pub fn health(full: f64, design: f64) -> Option<f64> {
@@ -18,6 +19,7 @@ pub fn batteries(root: &str, r: &mut Rows, packs: &mut Packs, t: u64) {
         let p = format!("{root}/{name}");
         let kind = read(&format!("{p}/type")).unwrap_or_default();
         if kind != "Battery" {
+            packs.remove(&name);
             if kind == "Mains" || kind.contains("USB") {
                 number(
                     r,
@@ -82,7 +84,7 @@ pub fn batteries(root: &str, r: &mut Rows, packs: &mut Packs, t: u64) {
                 r,
                 &id("Health"),
                 Some(format!("{h:.1}")),
-                "% ",
+                "%",
                 method,
                 "Calculated",
             )
@@ -92,10 +94,14 @@ pub fn batteries(root: &str, r: &mut Rows, packs: &mut Packs, t: u64) {
             "Charging" => -1.,
             _ => continue,
         };
-        let mut rate = w.map(|x| (x, "power_now", "Measured")).or_else(|| {
-            v.zip(i)
-                .map(|(a, b)| (a * b, "voltage_now × current_now", "Calculated"))
-        });
+        let mut rate = w
+            .filter(|v| *v > 0.)
+            .map(|x| (x, "power_now", "Measured"))
+            .or_else(|| {
+                v.zip(i)
+                    .filter(|(v, i)| *v > 0. && *i > 0.)
+                    .map(|(a, b)| (a * b, "voltage_now × current_now", "Calculated"))
+            });
         if let Some(x) = e {
             if let Some((start, old)) = b.anchor {
                 let dt = t.saturating_sub(start);
@@ -110,7 +116,13 @@ pub fn batteries(root: &str, r: &mut Rows, packs: &mut Packs, t: u64) {
                 b.anchor = Some((t, x))
             }
         }
+        if b.last_rate
+            .is_some_and(|start| t.saturating_sub(start) > 125)
+        {
+            b.rates.clear();
+        }
         if let Some((power, source, quality)) = rate {
+            b.last_rate = Some(t);
             add(
                 r,
                 &id("Flow"),
@@ -123,6 +135,16 @@ pub fn batteries(root: &str, r: &mut Rows, packs: &mut Packs, t: u64) {
             if b.rates.len() > 12 {
                 b.rates.pop_front();
             }
+        }
+        if rate.is_none() {
+            add(
+                r,
+                &id("Flow"),
+                None,
+                "W",
+                "No positive flow reading · waiting for a change in energy over ≥60 s",
+                "Unavailable",
+            )
         }
         if sign > 0. && b.rates.len() >= 3 {
             let avg = b.rates.iter().sum::<f64>() / b.rates.len() as f64;

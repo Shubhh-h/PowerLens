@@ -13,7 +13,8 @@ PRAGMA user_version=1;",
     )
 }
 pub fn save(db: &Connection, r: &Rows) -> rusqlite::Result<()> {
-    let mut data = json!({"time":now()});
+    let t = now();
+    let mut data = json!({"time":t});
     for m in r {
         let Some(v) = &m.value else { continue };
         let k = m.id.as_str();
@@ -24,33 +25,37 @@ pub fn save(db: &Connection, r: &Rows) -> rusqlite::Result<()> {
         if k == "Display · Brightness" {
             data["brightness"] = json!(number)
         }
-        if k.starts_with("Battery ")
+        let tracked = k.starts_with("Battery ")
             || k.starts_with("GPU ")
             || k.starts_with("Sleep · Session")
-            || k.starts_with("AC ·")
+            || k.starts_with("AC ·");
+        if !tracked {
+            continue;
+        }
+        if [
+            "Status",
+            "Flow",
+            "energy_now",
+            "capacity",
+            "Active share",
+            "State",
+            "Transition",
+            "online",
+            "Health",
+        ]
+        .iter()
+        .any(|s| k.ends_with(s))
+            || k.starts_with("Sleep")
         {
-            if [
-                "Status",
-                "Flow",
-                "energy_now",
-                "capacity",
-                "Active share",
-                "State",
-                "Transition",
-                "online",
-                "Health",
-            ]
-            .iter()
-            .any(|s| k.ends_with(s))
-                || k.starts_with("Sleep")
-            {
-                data[k] = json!(v)
+            data[k] = json!(v);
+            if k.ends_with("Flow") {
+                data[format!("{k} quality")] = json!(m.status)
             }
         }
     }
     db.execute(
         "INSERT OR REPLACE INTO log VALUES(?,?)",
-        params![now(), data.to_string()],
+        params![t, data.to_string()],
     )?;
     db.execute("DELETE FROM log WHERE t < ? - (SELECT days FROM settings)*86400 OR t <= (SELECT t FROM log ORDER BY t DESC LIMIT 1 OFFSET 60000)",[now()])?;
     Ok(())

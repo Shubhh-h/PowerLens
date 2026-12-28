@@ -89,9 +89,14 @@ impl Compute {
                 );
             }
         }
+        let nodes = self.graphics(r, "/sys/bus/pci/devices");
+        self.processes(r, ticks, nodes);
+    }
+    fn graphics(&mut self, r: &mut Rows, root: &str) -> Vec<(String, String)> {
         let mut nodes = vec![];
-        for d in files("/sys/bus/pci/devices") {
-            let p = format!("/sys/bus/pci/devices/{d}");
+        let mut seen = vec![];
+        for d in files(root) {
+            let p = format!("{root}/{d}");
             if !read(&format!("{p}/class"))
                 .unwrap_or_default()
                 .starts_with("0x03")
@@ -119,6 +124,7 @@ impl Compute {
             );
             let pm = format!("{p}/power");
             if let Some(s) = raw(r, &format!("{id} · State"), &format!("{pm}/runtime_status")) {
+                seen.push(id.clone());
                 if let Some(old) = self.states.insert(id.clone(), s.clone()) {
                     if old != s {
                         add(
@@ -150,9 +156,28 @@ impl Compute {
                 self.delta(r, &format!("{id} · Active share"), a, b, &pm);
             }
             for node in files(&format!("{p}/drm")) {
+                if node.starts_with("card") {
+                    for connector in files(&format!("{p}/drm/{node}"))
+                        .iter()
+                        .filter(|x| x.starts_with(&format!("{node}-")))
+                    {
+                        raw(
+                            r,
+                            &format!("{id} · Output {connector}"),
+                            &format!("{p}/drm/{node}/{connector}/enabled"),
+                        );
+                    }
+                }
                 nodes.push((format!("/dev/dri/{node}"), id.clone()))
             }
         }
+        self.states.retain(|k, _| seen.contains(k));
+        self.prev
+            .retain(|k, _| !k.starts_with("GPU ") || seen.iter().any(|id| k.starts_with(id)));
+        nodes
+    }
+    fn processes(&mut self, r: &mut Rows, ticks: Option<u64>, nodes: Vec<(String, String)>) {
+        let mut io = vec![];
         let mut top = vec![];
         let mut current = HashMap::new();
         for pid in files("/proc")
@@ -193,8 +218,27 @@ impl Compute {
                     top.push((cpu - *old, dt, label.clone()))
                 }
             }
-            current.insert(key, (cpu, 0));
-            if self.states.values().any(|s| s == "active") && !nodes.is_empty() {
+            current.insert(key.clone(), (cpu, 0));
+            if let Ok(stats) = read(&format!("{path}/io")) {
+                let get = |prefix: &str| {
+                    stats
+                        .lines()
+                        .find_map(|l| l.strip_prefix(prefix)?.trim().parse::<u64>().ok())
+                };
+                if let Some(bytes) = get("read_bytes:")
+                    .zip(get("write_bytes:"))
+                    .and_then(|(a, b)| a.checked_add(b))
+                {
+                    let io_key = format!("{key}:io");
+                    if let Some((old, _)) = self.prev.get(&io_key) {
+                        if bytes > *old {
+                            io.push((bytes - *old, label.clone()))
+                        }
+                    }
+                    current.insert(io_key, (bytes, 0));
+                }
+            }
+            if !nodes.is_empty() {
                 let mut held = std::collections::BTreeSet::new();
                 for fd in std::fs::read_dir(format!("{path}/fd"))
                     .into_iter()
@@ -225,6 +269,17 @@ impl Compute {
         }
         self.prev.retain(|k, _| !k.starts_with("pid"));
         self.prev.extend(current);
+        io.sort_unstable_by(|a, b| b.cmp(a));
+        for (bytes, label) in io.into_iter().take(8) {
+            add(
+                r,
+                &format!("{label} · Disk read + write"),
+                Some(bytes.to_string()),
+                "B",
+                "/proc PID io Δ since previous scan",
+                "Calculated",
+            )
+        }
         top.sort_unstable_by(|a, b| b.cmp(a));
         for (used, total, label) in top.into_iter().take(10) {
             add(
@@ -237,4 +292,37 @@ impl Compute {
             )
         }
     }
+}
+#[test]
+fn suspended_fixture() {
+    let base = std::env::temp_dir().join(format!("gpu-test-{}", std::process::id()));
+    std::fs::create_dir(&base).unwrap();
+    let mut c = Compute::default();
+    let mut r = vec![];
+    let root = base.to_str().unwrap();
+    c.graphics(&mut r, root);
+    assert!(r.is_empty());
+    let gpu = base.join("0000:01:00.0");
+    std::fs::create_dir_all(gpu.join("power")).unwrap();
+    for (k, v) in [
+        ("vendor", "0x10de"),
+        ("class", "0x030200"),
+        ("power/runtime_status", "suspended"),
+        ("power/runtime_active_time", "100"),
+        ("power/runtime_suspended_time", "20"),
+    ] {
+        std::fs::write(gpu.join(k), v).unwrap()
+    }
+    c.graphics(&mut r, root);
+    std::fs::write(gpu.join("power/runtime_suspended_time"), "40").unwrap();
+    c.graphics(&mut r, root);
+    assert!(r
+        .iter()
+        .any(|m| m.id.contains("NVIDIA") && m.value.as_deref() == Some("suspended")));
+    assert!(r
+        .iter()
+        .any(|m| m.id.ends_with("Active share") && m.value.as_deref() == Some("0.00")));
+    std::fs::remove_dir_all(&base).unwrap();
+    c.graphics(&mut vec![], root);
+    assert!(c.states.is_empty())
 }

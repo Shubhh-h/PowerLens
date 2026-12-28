@@ -43,3 +43,20 @@ pub fn inventory(r: &mut Rows) {
         );
     }
 }
+// Query the unique owner so a missing UPower daemon is never activated.
+pub fn on_battery() -> Result<bool, dbus::Error> {
+    use dbus::blocking::{stdintf::org_freedesktop_dbus::Properties, Connection};
+    let bus = Connection::new_system()?;
+    let timeout = std::time::Duration::from_millis(300);
+    let (owner,): (String,) = bus
+        .with_proxy("org.freedesktop.DBus", "/org/freedesktop/DBus", timeout)
+        .method_call(
+            "org.freedesktop.DBus",
+            "GetNameOwner",
+            ("org.freedesktop.UPower",),
+        )?;
+    let result = bus
+        .with_proxy(owner, "/org/freedesktop/UPower", timeout)
+        .get("org.freedesktop.UPower", "OnBattery");
+    result
+}

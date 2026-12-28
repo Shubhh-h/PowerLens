@@ -1,3 +1,5 @@
+#[cfg(feature = "capture")]
+mod capture;
 mod store;
 use powerlens::{sensor::Rows, Monitor};
 use std::sync::{
@@ -27,6 +29,8 @@ fn main() {
     }
     tauri::Builder::default()
         .setup(|app| {
+            #[cfg(feature = "capture")]
+            capture::capture(app.handle().clone());
             let dir = app.path().app_local_data_dir()?;
             std::fs::create_dir_all(&dir)?;
             let path = dir.join("history.db");

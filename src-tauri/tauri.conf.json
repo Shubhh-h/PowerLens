@@ -1,1 +1,20 @@
-{"productName":"PowerLens","version":"0.1.0","identifier":"org.powerlens.desktop","build":{"frontendDist":"../dist","beforeBuildCommand":"npm run build"},"app":{"windows":[{"title":"PowerLens","width":1080,"height":740,"minWidth":720}],"security":{"csp":"default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:"}}}
+{
+  "productName": "PowerLens",
+  "version": "0.1.0",
+  "identifier": "org.powerlens.desktop",
+  "build": { "frontendDist": "../dist", "beforeBuildCommand": "npm run build" },
+  "app": {
+    "windows": [
+      { "title": "PowerLens", "width": 1080, "height": 740, "minWidth": 720 }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["appimage", "deb"],
+    "icon": ["icons/icon.png"],
+    "category": "Utility"
+  }
+}

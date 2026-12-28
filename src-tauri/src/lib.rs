@@ -23,6 +23,14 @@ impl Monitor {
             *self = Self::default()
         }
         inventory::inventory(&mut r);
+        sensor::add(
+            &mut r,
+            "AC · UPower on battery",
+            inventory::on_battery().ok().map(|x| x.to_string()),
+            "",
+            "System bus org.freedesktop.UPower.OnBattery",
+            "Measured",
+        );
         battery::batteries(
             "/sys/class/power_supply",
             &mut r,

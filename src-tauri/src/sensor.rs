@@ -1,6 +1,5 @@
 use std::{fs, io::ErrorKind};
-#[derive(Clone, Debug)]
-#[cfg_attr(feature = "desktop", derive(serde::Serialize))]
+#[derive(Clone, Debug, serde::Serialize)]
 pub struct Metric {
     pub id: String,
     pub value: Option<String>,
@@ -104,7 +103,9 @@ mod tests {
     use super::*;
     #[test]
     fn limits() {
-        let path = format!("/tmp/pl-test-{}", std::process::id());
+        let dir = std::env::temp_dir().join(format!("sensor-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("reading").display().to_string();
         let mut r = vec![];
         assert_eq!(state(ErrorKind::PermissionDenied), "Permission denied");
         assert!(raw(&mut r, "a", &path).is_none());
@@ -118,6 +119,7 @@ mod tests {
             assert_eq!(number(&mut r, "a", &path, "V", 1e6, 100.), want)
         }
         fs::remove_file(&path).unwrap();
+        fs::remove_dir(dir).unwrap();
         assert!(raw(&mut r, "a", &path).is_none())
     }
 }

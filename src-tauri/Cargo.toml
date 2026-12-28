@@ -2,17 +2,23 @@
 name="powerlens"
 version="0.1.0"
 edition="2021"
+license="MIT"
+description="Read-only Linux power diagnostics"
 [build-dependencies]
-tauri-build="2"
+tauri-build= { version = "2", features = [] }
 [dependencies]
-tauri="2"
-serde={version="1",features=["derive"]}
+tauri= { version = "2", features = [] }
+webkit2gtk= {version="3", optional=true}
+cairo-rs= {version="0.22", features= ["png"],optional=true}
+serde= {version="1",features= ["derive"] }
 serde_json="1"
 rusqlite="0.37"
 libc="0.2"
+dbus="0.9"
 [profile.dev]
 debug=0
 
 [features]
-default=["desktop"]
-desktop=[]
+default= ["custom-protocol"]
+custom-protocol= ["tauri/custom-protocol"]
+capture= ["dep:webkit2gtk", "dep:cairo-rs"]
