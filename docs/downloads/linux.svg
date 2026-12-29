@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238 62" width="238" height="62" role="img" aria-labelledby="title">
+  <title id="title">Download for Linux — AppImage · x86-64</title>
+  <rect x="2" y="2" width="234" height="58" rx="9" fill="#ffcf43"/>
+  <g fill="none" stroke="#1b1b1d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 19v15m-6-6 6 6 6-6M20 35v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4"/>
+  </g>
+  <g fill="#1b1b1d" font-family="Arial, Helvetica, sans-serif">
+    <text x="54" y="28" font-size="15.5" font-weight="700">Download for Linux</text>
+    <text x="54" y="45" font-size="12.5">AppImage · x86-64</text>
+  </g>
+</svg>
