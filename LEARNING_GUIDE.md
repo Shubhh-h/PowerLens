@@ -48,3 +48,13 @@ PowerLens requests ordinary pages for its own process tree and avoids retaining 
 ## How do you reduce chart work without dropping samples?
 
 Ten minutes at five-second spacing gives 120 intervals and 121 endpoints. Query only those timestamps and transfer the few series needed by the screen. When the database responds after a live update, keep the live point at that timestamp. A GPU active share belongs to the interval ending at a reading. A missing interval must stay blank. Drawing a zero there would claim the device slept. Test the difference by temporarily omitting an observation in a fixture.
+
+## 0.2.0 · What would you investigate if a ten-second timer used too much CPU?
+
+A slow sampling interval limits collector work. It says little about drawing. A scrollbar can fade through many frames after an input event. In a software-rendered window that can mean repainting and copying a large surface over and over. Measure the parent and renderer separately, count Wayland damage requests in a diagnostic run, and compare the same workload with ordinary scrollbars. Keep the traced run separate because logging changes the workload. This is why the [benchmark](docs/benchmark-0.2.0.md) separates launch from idle.
+
+A mapped library also has a cost even when no GPU context is active. Proportional set size divides shared pages between users of those pages. Sum the process tree's PSS to estimate memory attributable to the app. One cannot infer a GPU wake from a library name. Check kernel runtime state, active and suspended time deltas, and device access by the app and its children.
+
+**Why does an estimated discharge reading stay visible after a minute?** With energy in watt-hours and elapsed time in seconds, average watts equal the energy decrease multiplied by 3600 and divided by elapsed seconds. At every scan keep the newest earlier reading that is at least 60 seconds old. Using a moving window permits another estimate on the next scan. Missing energy, reversals of time, long pauses or a change of source invalidate the energy comparison. An unchanged coarse counter cannot establish zero consumption.
+
+**Why can the same app have different readings across platforms?** The provider controls how to read a value. The shared measurement model describes what it means. CPU and battery can fit that model on multiple systems. Passive GPU residency needs a reliable provider, and an unsupported reading must stay distinct from a measured zero. Cross-compiling checks types and, for Windows here, linking. Only a native run can verify driver responses, permissions and the window.

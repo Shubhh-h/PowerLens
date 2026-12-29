@@ -1,5 +1,7 @@
 # PowerLens measurements
 
+Start with the [0.2.0 Hyprland comparison](docs/benchmark-0.2.0.md) and [aggregate measurements](docs/measurements-0.2.0.json). It separates startup repaints, warm desktop cost, no-window collection and NVIDIA device tracing. Testing used the uninstalled executables. Earlier sessions below provide context for variability.
+
 The [0.1.3 benchmark](docs/benchmark-0.1.3.md) compares the final release against 0.1.2 and preserves an earlier three-version series using the same protocol. It includes separate NVIDIA checks. Earlier measurements are preserved below and in the [0.1.2 interface check](docs/ui-check.md). Compare releases within each session because shared libraries affect PSS.
 
 # Idle performance and NVIDIA observations · 0.1.1

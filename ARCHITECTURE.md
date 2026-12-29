@@ -1,4 +1,23 @@
 # Architecture and roadmap
+
+## 0.2.0 platform boundary
+
+The library exports one `Monitor` and three acquisition profiles. The compiler selects [the Linux implementation](src-tauri/src/linux.rs) or [the Windows and macOS implementation](src-tauri/src/desktop.rs). All providers return the same typed rows with source, units, time, status and error. The history writer, chart series, diagnostic rules, report formats and Tauri commands are shared. No GPU vendor management library is needed for collection.
+
+Linux uses sysfs, procfs and UPower. Device discovery, [runtime accounting](https://docs.kernel.org/power/runtime_pm.html) and app handle inspection are separate. Connector checks skip sleeping devices. A process with a graphics handle is evidence of access only. On Windows and macOS, sysinfo supplies CPU deltas and inventory, and starship-battery reads OS battery information. Only detailed profiles enumerate processes on those platforms. The process baseline is discarded on leaving the detailed profile. Windows can fall back to the aggregate battery indicator. macOS infers AC presence from pack state. Unsupported counters remain unknown.
+
+The sleep estimate compares two clocks. The Linux implementation uses boottime and monotonic time. Windows subtracts [awake time](https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-queryunbiasedinterrupttime) from elapsed ticks. The macOS implementation uses [raw monotonic and uptime clocks](https://raw.githubusercontent.com/apple-oss-distributions/Libc/main/gen/clock_gettime.3). A gap over one second invalidates delta baselines. Sleep notes are inferred observations, with no wake source attribution.
+
+### From reading to action
+
+`sampler.rs` supplies each view with the readings it requires. A shared set of signals keeps the Issues count current even when another screen is open. `issues.ts` combines threshold rules and operational failures. It separates errors from review items and preserves links to the underlying readings. `Issues.tsx` shows the evidence, a check and a verification step. On a narrow window the inspector stacks below its list. The [design reference](DESIGN.md) describes the color and interaction system.
+
+### Keeping a visible window quiet
+
+The desktop uses the existing backend channel and keeps charts still between samples. GTK overlay scrollbar animation caused repeated surface damage in a software-painted Wayland window. The process now requests a regular scrollbar via [GTK's environment controls](https://docs.gtk.org/gtk3/running.html). With software rendering PowerLens can also skip [EGL vendor discovery](https://github.com/NVIDIA/libglvnd/blob/master/src/EGL/icd_enumeration.md). Explicit environment overrides take precedence. These defaults exist only for the launched process and its children. See [the comparison](docs/benchmark-0.2.0.md).
+
+## Linux implementation history
+
 A single unprivileged Rust worker reads Linux pseudo-files, normalizes observations with provenance and writes bounded SQLite history. The React client evaluates diagnostic rules on the overview data delivered over a typed Tauri channel. No remote origins or shell plugin. Separate static inventory from timed deltas. Keep battery flows separate. Read PCI runtime accounting without opening graphics nodes. Never infer GPU work from a file descriptor.
 
 Build in order: inventory and validation, sampled battery and compute counters, native views, evidence rules, storage and paired observations, suspend and peripheral evidence, fixture and local checks, distribution. Later add logind events and calibrated workload controls.

@@ -1,5 +1,26 @@
 # PowerLens project status · local preview
 
+## 0.2.0 · local desktop release candidate
+
+Implemented the charcoal interface and an Issues workspace with separate Errors and Review filters, underlying sensor evidence and verification steps. The battery fallback now uses a moving energy window. The Linux software renderer avoids repeated GTK fade repaints and unnecessary EGL driver discovery. No global environment or power policy changes are needed. Read the [new benchmark](docs/benchmark-0.2.0.md) for the matched measurements and their limits.
+
+### Verification and open work
+
+- Linux x86-64 on EndeavourOS and Hyprland is the runtime-tested target. The suite passed 22 TypeScript, 15 Rust and 7 Python tests, lint and formatting checks, plus 66 browser layouts and navigation, chart, failure, recovery, report and history workflows. The screenshots in the current README use a recorded Linux sample with no process list. They are separate from the synthetic test fixtures.
+- The extracted Arch package, Debian package and AppImage each opened on a private software-rendered X11 display and wrote three history rows. License resources matched the repository in all packages. These are smoke tests on the Linux development host. No package was installed.
+- A Windows x64 portable build includes the WebView2 loader. The GNU LLVM target linked and the MSVC target passed a cross-check of all targets. The macOS Apple silicon and Intel targets passed release-mode compile checks including test code. A native Windows launch, macOS linking, native tests, signing and notarization remain unverified. The workflow prepares native bundles on manual dispatch. Nothing has been uploaded or published.
+- Windows and macOS report limited sensor coverage. Neither platform queries a GPU vendor for runtime power. Verify CPU, battery, app I/O, sleep and recorder takeover on actual hardware before broader distribution. See the [platform matrix](README.md#platform-support).
+- The controlled GPU checks found no wake or NVIDIA device access. In a later live session, the GPU became active between samples and went back to sleep. The source of 64.121 seconds of activity remains unresolved. See the [live observation](docs/benchmark-0.2.0.md#later-gpu-activity-in-the-open-app).
+- Next validate multiple hours of battery discharge and resume on physical machines, repeat GPU observations with external monitors, and test packages on clean distribution images. A low idle sample does not establish battery-life gains.
+
+### Local troubleshooting
+
+Use **Issues → Errors** for sensor faults and database writes. Open **Review** for degraded readings or thresholds and **Sensor Doctor → Missing** to see unsupported and restricted sources. For a blank Linux window after an upgrade, launch only this process with `POWERLENS_KEEP_EGL=1 ./powerlens` to restore normal EGL discovery. For a scrollbar comparison try `GTK_OVERLAY_SCROLLING=1 ./powerlens`. These diagnostics only affect the launched process. A user-supplied EGL or GTK override takes precedence. Never enable a GPU or change runtime power settings to diagnose an unavailable passive reading.
+
+## Previous previews
+
+The sections below record the scope and evidence of each earlier build.
+
 ## 0.1.3 · memory, graphics and interface
 
 PowerLens now uses regular pages for its own process tree where supported, defaults to interpreted JavaScript and skips unused WebKit media features. The dashboard receives compact, bounded plot columns and borrows sensor rows during serialization. It keeps its ten-second default. Device intervals, keyboard and pointer chart inspection, scoped sensor filters, live experiment conditions and incremental history are implemented.

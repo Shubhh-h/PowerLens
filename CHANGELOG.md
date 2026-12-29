@@ -1,5 +1,12 @@
 # Changes
 
+## 0.2.0 · local desktop preview
+
+- Add a charcoal dashboard, warm yellow controls, white activity charts and an Issues inspector with evidence and verification steps. Keep keyboard chart inspection, compact navigation and light, dark and system themes.
+- Avoid GTK scrollbar animation and loading unused EGL vendors in the software-rendered Linux window. Add a disposable Wayland frame counter and [benchmarks](docs/benchmark-0.2.0.md).
+- Keep battery flow estimates available between minute marks when charge measurements change. Reset the energy window across gaps and changes of data source. Show runtime in hours and minutes.
+- Separate Linux, Windows and macOS monitoring providers. Package local Linux and Windows builds and add a native CI matrix. Windows execution and macOS linking and execution still need their respective OSes.
+
 ## 0.1.3 · local memory and interface preview
 
 - Use ordinary memory pages for the application process tree on Linux and turn off WebKit media support. Supply an interpreter-only JavaScript default for the local dashboard.
