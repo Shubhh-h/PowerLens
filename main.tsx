@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 import mark from "./src-tauri/icons/mark.svg";
 import { issuesFor } from "./issues";
-import { Issues } from "./Issues";
+import { Issues } from "./IssuesPanel";
 import { Overview } from "./Overview";
 import { Readings } from "./Readings";
 import { stale } from "./rules";

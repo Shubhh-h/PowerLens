@@ -10,7 +10,7 @@ The sleep estimate compares two clocks. The Linux implementation uses boottime a
 
 ### From reading to action
 
-`sampler.rs` supplies each view with the readings it requires. A shared set of signals keeps the Issues count current even when another screen is open. `issues.ts` combines threshold rules and operational failures. It separates errors from review items and preserves links to the underlying readings. `Issues.tsx` shows the evidence, a check and a verification step. On a narrow window the inspector stacks below its list. The [design reference](DESIGN.md) describes the color and interaction system.
+`sampler.rs` supplies each view with the readings it requires. A shared set of signals keeps the Issues count current even when another screen is open. `issues.ts` combines threshold rules and operational failures. It separates errors from review items and preserves links to the underlying readings. `IssuesPanel.tsx` shows the evidence, a check and a verification step. On a narrow window the inspector stacks below its list. The [design reference](DESIGN.md) describes the color and interaction system.
 
 ### Keeping a visible window quiet
 

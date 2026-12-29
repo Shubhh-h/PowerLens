@@ -17,7 +17,7 @@ import { display } from "./format";
 import { Trend, usePlot } from "./Trend";
 import { spanSeconds, gpuIntervals, type Frame } from "./timeline";
 import type { Metric, Snapshot, Navigate } from "./model";
-import { DoctorLink, IssueSummary } from "./Issues";
+import { DoctorLink, IssueSummary } from "./IssuesPanel";
 import type { Issue } from "./issues";
 
 type Panel = { rows: Metric[]; navigate: Navigate };
