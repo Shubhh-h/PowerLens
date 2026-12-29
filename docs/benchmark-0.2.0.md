@@ -68,7 +68,7 @@ After the GPU returned to sleep, two further checks covered 104 state observatio
 
 ## Package validation
 
-The extracted Arch, Debian and AppImage builds each ran for 23 seconds on an isolated software-rendered X11 display on the same laptop. Each wrote three history rows. No GPU activity was observed in these checks. They used a different display backend, so their numbers are excluded from the Hyprland comparison. The Windows ZIP passed an archive integrity check and includes an x64 PE executable and x64 WebView2 loader. Windows and macOS native behavior remains untested.
+The extracted Arch, Debian and AppImage builds each ran for 23 seconds on an isolated software-rendered X11 display on the same laptop. Each wrote three history rows. No GPU activity was observed in these checks. They used a different display backend, so their numbers are excluded from the Hyprland comparison. The Windows ZIP passed an archive integrity check and includes an x64 PE executable and x64 WebView2 loader. Physical Windows hardware remains untested.
 
 ## Reproduce on Linux
 

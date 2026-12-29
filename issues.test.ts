@@ -33,12 +33,12 @@ test("storage and driver errors precede access notices, missing capabilities sta
   expect(result[1].target?.page).toBe("history");
   expect(result[2].target?.missing).toBe(true);
 });
-test("first read, errors and non-Linux providers do not create phantom battery or GPU issues", () => {
+test("first read, errors and the Windows provider do not create phantom battery or GPU issues", () => {
   expect(issuesFor(snapshot)).toEqual([]);
   expect(
     issuesFor({
       ...snapshot,
-      platform: "macos",
+      platform: "windows",
       rows: [metric("GPU · Runtime power", "Unsupported", null)],
     }),
   ).toEqual([]);

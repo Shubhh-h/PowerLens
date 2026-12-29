@@ -127,8 +127,6 @@ pub(crate) fn battery_snapshot(rows: &Rows) -> Rows {
 pub fn session(old: &Rows, r: &mut Rows, dt: f64) {
     #[cfg(target_os = "linux")]
     let source = "Δ (CLOCK_BOOTTIME − CLOCK_MONOTONIC) with adjacent battery samples";
-    #[cfg(target_os = "macos")]
-    let source = "Continuous clock minus awake clock with adjacent battery samples";
     #[cfg(windows)]
     let source = "GetTickCount64 minus QueryUnbiasedInterruptTime with adjacent battery samples";
     add(

@@ -6,4 +6,3 @@ __pycache__
 .impeccable/mocks/
 .impeccable/surfaces/
 src-tauri/gen/schemas/windows-schema.json
-src-tauri/gen/schemas/macOS-schema.json

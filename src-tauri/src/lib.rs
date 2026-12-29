@@ -9,9 +9,9 @@ mod linux;
 pub mod platform;
 #[cfg(target_os = "linux")]
 pub use linux::Monitor;
-#[cfg(any(windows, target_os = "macos"))]
+#[cfg(windows)]
 mod desktop;
-#[cfg(any(windows, target_os = "macos"))]
+#[cfg(windows)]
 pub use desktop::Monitor;
 
 pub mod sensor;

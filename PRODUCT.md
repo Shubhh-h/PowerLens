@@ -24,7 +24,7 @@ A Tauri desktop window with a React and TypeScript interface. Windows can be til
 
 ## Capabilities and Constraints
 
-Keep every existing view accessible, including battery, processor, graphics, sleep, applications, sensor diagnostics, experiments, history and settings. Centralize problems and make evidence easy to inspect. Preserve keyboard navigation and themes. Target Linux, Windows and macOS with explicit per-platform sensor availability. Do not access NVIDIA management tools, guess individual app watts or present untested hardware as verified.
+Keep every existing view accessible, including battery, processor, graphics, sleep, applications, sensor diagnostics, experiments, history and settings. Centralize problems and make evidence easy to inspect. Preserve keyboard navigation and themes. Target Linux and Windows with explicit per-platform sensor availability. Do not access NVIDIA management tools, guess individual app watts or present untested hardware as verified.
 
 ## Brand Commitments
 
@@ -32,7 +32,7 @@ PowerLens. Charcoal surfaces with warm yellow controls and white charts in the p
 
 ## Evidence on Hand
 
-Real telemetry from the Linux laptop, locally captured interface screenshots, release measurements in docs/ and automated fixtures. No live macOS or Windows laptop measurements are available here.
+Real telemetry from the Linux laptop, locally captured interface screenshots, release measurements in docs/ and automated fixtures. No live Windows laptop measurements are available here.
 
 ## Product Principles
 

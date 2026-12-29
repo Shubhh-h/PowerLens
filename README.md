@@ -35,10 +35,9 @@ The first CPU reading needs two samples. If your battery driver omits instantane
 | Platform | Available in 0.2.0 | Verification |
 |---|---|---|
 | Linux x86-64 | Battery, CPU, memory inventory, application activity, history, sleep, experiments and driver-dependent diagnostics including PCI runtime power | Run on EndeavourOS with Hyprland. Other distributions need compatible libraries. |
-| Windows x64 | Battery and AC state, CPU, memory inventory, process CPU and I/O, sleep detection, history and reports | Portable executable cross-built on Linux. Native testing pending. |
-| macOS, Apple silicon and Intel | Battery, inferred AC state, CPU, memory inventory, process CPU and I/O, sleep detection, history and reports | Both release targets type-checked. Native build and testing pending. |
+| Windows x64 | Battery and AC state, CPU, memory inventory, process CPU and I/O, sleep detection, history and reports | Portable executable cross-built on Linux. Native CI passed. Physical laptop testing pending. |
 
-On Windows and macOS, GPU runtime state, CPU temperature and backlight telemetry are unsupported. Brightness matching is required for a controlled comparison, so these machines can save runs but cannot establish a matched pair. USB, network and service detail is Linux-specific. Available sensors depend on the hardware and driver.
+On Windows, GPU runtime state, CPU temperature and backlight telemetry are unsupported. Brightness matching is required for a controlled comparison, so Windows users can save runs but cannot establish a matched pair. USB, network and service detail is Linux-specific. Available sensors depend on the hardware and driver.
 
 ## Run
 
@@ -52,8 +51,6 @@ Building from this repository? Start with [Quick start on Linux](#quick-start-on
 ```
 
 **Windows** — Extract the entire portable ZIP. Keep `WebView2Loader.dll` next to `powerlens.exe` and launch the executable. This build expects the [Microsoft WebView2 Runtime](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution). The ZIP is unsigned and intended for local testing.
-
-**macOS** — Build from source on a Mac using the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), then run `npm ci` and `npx tauri build --ci`. The [application bundle](https://v2.tauri.app/distribute/macos-application-bundle/) appears under `src-tauri/target/release/bundle/macos/`. Use a current system WebView. No macOS binary is included here.
 
 ### Record without a window
 
@@ -75,7 +72,7 @@ cargo build --release --locked --manifest-path src-tauri/Cargo.toml
 ./src-tauri/target/release/powerlens
 ```
 
-On Windows run `src-tauri\target\release\powerlens.exe` after the build. Use `npx tauri build --ci` on the target platform for native [Windows packaging](https://v2.tauri.app/distribute/windows-installer/) or macOS bundles.
+On Windows run `src-tauri\target\release\powerlens.exe` after the build. Use `npx tauri build --ci` on the target platform for native [Windows packaging](https://v2.tauri.app/distribute/windows-installer/).
 
 For local Arch packaging run `cd packaging && makepkg` from the checkout. To package the already built binary, use `npx tauri bundle --config packaging/linux.json --bundles pacman` and run `makepkg` inside `src-tauri/target/release/bundle/pacman`. This yields a local `powerlens-bin` archive. Inspect the generated PKGBUILD first. Standard makepkg metadata includes build paths and the host package list. Use a clean build environment for distribution.
 
@@ -95,7 +92,7 @@ To create Debian and AppImage bundles with the license files run `npx tauri buil
 [PowerTOP](https://github.com/fenrus75/powertop) investigates wakeups and power behavior. [TLP](https://linrunner.de/tlp/) and [auto-cpufreq](https://github.com/AdnanHodzic/auto-cpufreq) manage power policy. [UPower](https://upower.freedesktop.org/) exposes power devices over D-Bus. [Mission Center](https://missioncenter.io/) monitors system resources and [nvtop](https://github.com/Syllo/nvtop) focuses on GPU workloads. PowerLens combines source-level troubleshooting, explicit uncertainty and repeatable manual comparisons in one read-only workflow.
 
 ## Privacy and architecture
-On Linux Rust reads sysfs, procfs and the running UPower service. Windows and macOS use native counters and battery providers. Tauri delivers snapshots to a bundled React and Tailwind interface. SQLite stores selected time series under `$XDG_DATA_HOME/org.powerlens.desktop` (normally ~/.local/share/org.powerlens.desktop). Other platforms use the local application data directory under `org.powerlens.desktop`. App names and PIDs appear live only. No telemetry, accounts, automatic tuning or shell execution. Reports and databases are unencrypted. Up to 40 run summaries and preferences live in local WebView storage. Deleting summaries leaves exported files intact.
+On Linux Rust reads sysfs, procfs and the running UPower service. Windows uses native counters and battery providers. Tauri delivers snapshots to a bundled React and Tailwind interface. SQLite stores selected time series under `$XDG_DATA_HOME/org.powerlens.desktop` (normally ~/.local/share/org.powerlens.desktop). Windows uses the local application data directory under `org.powerlens.desktop`. App names and PIDs appear live only. No telemetry, accounts, automatic tuning or shell execution. Reports and databases are unencrypted. Up to 40 run summaries and preferences live in local WebView storage. Deleting summaries leaves exported files intact.
 
 ## Verification and contributions
 Run `npm test` and `python3 -m unittest discover -s tools`, then in src-tauri run `cargo test --locked`, `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`. The optional capture feature opens the actual desktop app, saves its visible WebView after 14 seconds to overview.png in the working directory and exits. Review for private information before sharing.

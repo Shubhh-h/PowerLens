@@ -12,7 +12,7 @@ export type Snapshot = {
   time: number;
   rows: Metric[];
   signals?: Metric[];
-  platform?: "linux" | "macos" | "windows";
+  platform?: "linux" | "windows";
   missing: number;
   detailed: boolean;
 };

@@ -1,4 +1,4 @@
-//! Read-only Windows and macOS providers. No GPU management APIs or subprocesses.
+//! Read-only Windows provider. No GPU management APIs or subprocesses.
 //! Keep per-process queries on the views that explicitly need them.
 use crate::{platform, sensor::*, Profile};
 use starship_battery::{
@@ -10,10 +10,7 @@ use starship_battery::{
 };
 use sysinfo::{MemoryRefreshKind, ProcessRefreshKind, ProcessesToUpdate, System};
 
-#[cfg(windows)]
 const SOURCE: &str = "Windows battery class driver";
-#[cfg(target_os = "macos")]
-const SOURCE: &str = "IOKit power source";
 
 #[derive(Default)]
 pub struct Monitor {
@@ -194,27 +191,7 @@ fn batteries(r: &mut Rows) {
         r.last_mut().unwrap().error =
             Some("A battery could not be read. Check the system battery indicator.".into());
     }
-    #[cfg(windows)]
     windows_power(r, found);
-    #[cfg(target_os = "macos")]
-    if found {
-        // This is an inference from the reported pack state, not a mains meter.
-        let power = r.iter().find(|m| m.id.ends_with("· Status")).and_then(|m| {
-            match m.value.as_deref()? {
-                "Discharging" => Some("0"),
-                "Charging" | "Full" | "Not charging" => Some("1"),
-                _ => None,
-            }
-        });
-        add(
-            r,
-            "AC · Adapter online",
-            power.map(str::to_owned),
-            "",
-            SOURCE,
-            "Estimated",
-        );
-    }
 }
 fn pack(r: &mut Rows, b: &Battery, index: usize) {
     let id = |key: &str| format!("Battery BAT{index} · {key}");
@@ -252,11 +229,6 @@ fn pack(r: &mut Rows, b: &Battery, index: usize) {
             "Measured",
         )
     }
-    let derived = if cfg!(target_os = "macos") {
-        "Estimated"
-    } else {
-        "Measured"
-    };
     let mut reading = |key: &str, unit: &str, value: f32, min: f32, max: f32, kind: &str| {
         let valid = value.is_finite() && (min..=max).contains(&value);
         add(
@@ -276,10 +248,10 @@ fn pack(r: &mut Rows, b: &Battery, index: usize) {
         b.energy().get::<watt_hour>(),
         0.,
         2000.,
-        derived,
+        "Measured",
     );
-    reading("energy_full", "Wh", full, 0.001, 2000., derived);
-    reading("energy_full_design", "Wh", design, 0.001, 2000., derived);
+    reading("energy_full", "Wh", full, 0.001, 2000., "Measured");
+    reading("energy_full_design", "Wh", design, 0.001, 2000., "Measured");
     reading(
         "voltage_now",
         "V",
@@ -313,7 +285,7 @@ fn pack(r: &mut Rows, b: &Battery, index: usize) {
             b.energy_rate().get::<watt>().abs(),
             0.001,
             2000.,
-            derived,
+            "Measured",
         );
     }
     if let Some(t) = b.temperature() {
@@ -338,7 +310,6 @@ fn pack(r: &mut Rows, b: &Battery, index: usize) {
     }
 }
 
-#[cfg(windows)]
 fn windows_power(r: &mut Rows, found: bool) {
     use windows_sys::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
     let mut status = SYSTEM_POWER_STATUS::default();
@@ -387,7 +358,6 @@ fn windows_power(r: &mut Rows, found: bool) {
     }
 }
 
-#[cfg(windows)]
 fn suspended() -> Option<f64> {
     use windows_sys::Win32::System::{
         SystemInformation::GetTickCount64, WindowsProgramming::QueryUnbiasedInterruptTime,
@@ -401,22 +371,6 @@ fn suspended() -> Option<f64> {
         Some(GetTickCount64() as f64 / 1000. - awake as f64 / 1e7)
     }
 }
-#[cfg(target_os = "macos")]
-fn suspended() -> Option<f64> {
-    fn clock(id: libc::clockid_t) -> Option<f64> {
-        let mut ts = libc::timespec {
-            tv_sec: 0,
-            tv_nsec: 0,
-        };
-        // SAFETY: the output points to a live writable timespec.
-        if unsafe { libc::clock_gettime(id, &mut ts) } != 0 {
-            return None;
-        }
-        Some(ts.tv_sec as f64 + ts.tv_nsec as f64 / 1e9)
-    }
-    Some(clock(libc::CLOCK_MONOTONIC_RAW)? - clock(libc::CLOCK_UPTIME_RAW)?)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
