@@ -14,6 +14,7 @@ use tauri::ipc::{self, Channel};
 #[serde(rename_all = "lowercase")]
 pub enum View {
     Overview,
+    Issues,
     Live,
     Battery,
     Compute,
@@ -44,8 +45,10 @@ impl View {
             Self::Compute => {
                 k.starts_with("CPU ") || k.starts_with("GPU ") || k.starts_with("Thermal ")
             }
+            Self::Issues => is_signal(m),
             Self::Overview => {
                 k.starts_with("System ")
+                    || k.starts_with("AC ")
                     || k == "CPU · cpu"
                     || (k.starts_with("GPU ")
                         && (k.ends_with("· State")
@@ -78,10 +81,29 @@ impl View {
     }
 }
 
+// Preserve the evidence needed for the issue count on every page without
+// serializing the full sensor inventory or process list on normal updates.
+// The UI owns thresholds and severity. Unsupported attributes are not faults.
+fn is_signal(m: &Metric) -> bool {
+    let id = m.id.as_str();
+    matches!(m.status.as_str(), "Permission denied" | "Sensor fault")
+        || (m.status == "Unavailable" && m.error.is_some())
+        || matches!(id, "System · Storage error" | "System · Battery access")
+        || id.ends_with("· Health")
+        || m.unit == "°C"
+        || (id.starts_with("GPU ")
+            && (id.ends_with("· State")
+                || id.ends_with("· Active share")
+                || (id.contains("· Output ") && m.value.as_deref() == Some("enabled"))))
+        || (id.starts_with("App ") && id.ends_with("· CPU"))
+}
+
 #[derive(serde::Serialize)]
 pub struct Snapshot<'a> {
     time: u64,
     rows: Vec<&'a Metric>,
+    signals: Vec<&'a Metric>,
+    platform: &'static str,
     missing: usize,
     detailed: bool,
 }
@@ -95,12 +117,23 @@ impl Watch {
         if self.view == View::Hidden || rows.is_empty() {
             return;
         }
-        let message = Snapshot {
-            time: rows[0].time,
-            missing: rows.iter().filter(|m| m.value.is_none()).count(),
+        let mut message = Snapshot {
+            time: 0,
+            missing: 0,
             detailed: profile == Profile::Detail,
-            rows: rows.iter().filter(|m| self.view.include(m)).collect(),
+            platform: std::env::consts::OS,
+            rows: Vec::new(),
+            signals: Vec::new(),
         };
+        for m in rows {
+            message.time = message.time.max(m.time);
+            message.missing += usize::from(m.value.is_none());
+            if self.view.include(m) {
+                message.rows.push(m);
+            } else if is_signal(m) {
+                message.signals.push(m);
+            }
+        }
         // A navigation can invalidate a channel before the next subscription.
         if let Ok(body) = ipc::IpcResponse::body(message) {
             let _ = self.sink.send(body);
@@ -165,7 +198,11 @@ fn worker(db: rusqlite::Connection, rx: Receiver<Watch>) {
         if !rows.is_empty() && !remaining.is_zero() {
             match rx.recv_timeout(remaining) {
                 Ok(next) => {
-                    next.publish(&rows, last_profile);
+                    // A background snapshot omits sensors and inventory. Do
+                    // not replace a populated view with partial results on resume.
+                    if last_profile != Profile::Background {
+                        next.publish(&rows, last_profile);
+                    }
                     watch = Some(next);
                     continue;
                 }
@@ -209,4 +246,23 @@ fn cadence_and_visibility() {
         5
     );
     assert_eq!(delay(Profile::Detail, Profile::Detail, minute), minute);
+}
+
+#[test]
+fn issues_keep_faults_separate_from_missing_capabilities() {
+    let mut r = Rows::new();
+    for status in ["Unsupported", "Permission denied", "Sensor fault"] {
+        sensor::add(&mut r, "Test reading", None, "", "fixture", status);
+    }
+    sensor::add(
+        &mut r,
+        "System · Storage error",
+        Some("full".into()),
+        "",
+        "SQLite",
+        "Unavailable",
+    );
+    assert!(!is_signal(&r[0]));
+    assert!(r[1..].iter().all(|m| View::Issues.include(m)));
+    assert_eq!(View::Issues.profile(), Profile::Overview);
 }

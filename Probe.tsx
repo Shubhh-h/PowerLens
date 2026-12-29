@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { timestamp } from "./model";
 import { nearestIndex } from "./timeline";
 
@@ -11,6 +11,7 @@ export function Probe({
   unit,
   name,
   max,
+  onInspect,
 }: {
   points: { time: number; value: number }[];
   first: number;
@@ -18,8 +19,17 @@ export function Probe({
   unit: string;
   name: string;
   max: number;
+  onInspect?: (time?: number) => void;
 }) {
-  const [picked, select] = useState<number>();
+  const [picked, setPicked] = useState<number>();
+  const lastPick = useRef<number | undefined>(undefined);
+  const select = (time?: number) => {
+    if (time !== lastPick.current) {
+      lastPick.current = time;
+      setPicked(time);
+      onInspect?.(time);
+    }
+  };
   if (!points.length || first >= last) return null;
   const index = points.findIndex((p) => p.time === picked);
   const point = points[index];

@@ -1,12 +1,27 @@
 use crate::sensor::*;
-pub fn inventory(r: &mut Rows) {
-    for (id, path, key) in [
-        ("Distribution", "/etc/os-release", "PRETTY_NAME="),
-        ("CPU model", "/proc/cpuinfo", "model name"),
-        ("Vendor", "/proc/cpuinfo", "vendor_id"),
-        ("Memory", "/proc/meminfo", "MemTotal:"),
+// Immutable for a session. Rebuild after resume and keep the original
+// observation time. Storage devices and sleep modes remain hot-pluggable.
+pub fn identify(r: &mut Rows) {
+    let cpuinfo = read("/proc/cpuinfo").ok();
+    let release = read("/etc/os-release").ok();
+    let memory = read("/proc/meminfo").ok();
+    for (id, path, key, content) in [
+        (
+            "Distribution",
+            "/etc/os-release",
+            "PRETTY_NAME=",
+            release.as_deref(),
+        ),
+        (
+            "CPU model",
+            "/proc/cpuinfo",
+            "model name",
+            cpuinfo.as_deref(),
+        ),
+        ("Vendor", "/proc/cpuinfo", "vendor_id", cpuinfo.as_deref()),
+        ("Memory", "/proc/meminfo", "MemTotal:", memory.as_deref()),
     ] {
-        let val = read(path).ok().and_then(|s| {
+        let val = content.and_then(|s| {
             s.lines().find_map(|l| {
                 l.strip_prefix(key).map(|v| {
                     v.trim_start_matches([' ', ':', '\t'])
@@ -25,8 +40,10 @@ pub fn inventory(r: &mut Rows) {
         "XDG_CURRENT_DESKTOP",
         "Measured",
     );
+    raw(r, "System · Kernel", "/proc/sys/kernel/osrelease");
+}
+pub fn devices(r: &mut Rows) {
     for (id, p) in [
-        ("System · Kernel", "/proc/sys/kernel/osrelease"),
         ("Sleep · Modes", "/sys/power/mem_sleep"),
         ("Sleep · States", "/sys/power/state"),
     ] {

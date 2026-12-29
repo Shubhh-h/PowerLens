@@ -54,3 +54,20 @@ class DeviceTrace(unittest.TestCase):
         self.assertEqual(hits["nvidia_ioctl_events"], 1)
         self.assertEqual(hits["dri_device_events"], 3)
         self.assertEqual(hits["pci_enabled"], 1)
+
+
+class WaylandEvents(unittest.TestCase):
+    def test_damage_and_commit_on_both_protocol_log_formats(self):
+        from wayland_frames import EVENT
+        for separator in (b"@", b"#"):
+            for name in (b"damage", b"damage_buffer", b"commit"):
+                line = b"[1.0] -> wl_surface" + separator + b"42." + name + b"(0, 0, 42, 56)"
+                self.assertEqual(EVENT.search(line).groups(), (b"wl_surface", name))
+
+    def test_pointer_and_unrelated_messages(self):
+        from wayland_frames import EVENT
+        match = EVENT.search(b"wl_pointer#15.motion(12345, 12.4, 16.2)")
+        self.assertEqual(match.groups(), (b"wl_pointer", b"motion"))
+        for line in (b"wl_callback@5.done(0)", b"wl_surface@6.frame(1)",
+                     b"wl_pointer@15.axis(1, 2, 3)", b"zwl_surface@42.damage(0)"):
+            self.assertIsNone(EVENT.search(line))

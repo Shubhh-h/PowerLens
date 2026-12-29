@@ -11,11 +11,14 @@ export type Metric = {
 export type Snapshot = {
   time: number;
   rows: Metric[];
+  signals?: Metric[];
+  platform?: "linux" | "macos" | "windows";
   missing: number;
   detailed: boolean;
 };
 export type Page =
   | "overview"
+  | "issues"
   | "live"
   | "battery"
   | "compute"
@@ -25,20 +28,34 @@ export type Page =
   | "experiments"
   | "history"
   | "settings";
-export type Route = { page: Page; term?: string; missing?: boolean };
+export type Route = {
+  page: Page;
+  issue?: string;
+  term?: string;
+  missing?: boolean;
+};
 export type Navigate = (page: Page, options?: Omit<Route, "page">) => void;
 
-export const clock = new Intl.DateTimeFormat(undefined, {
-  hour: "numeric",
-  minute: "2-digit",
-  second: "2-digit",
-});
-export const dateTime = new Intl.DateTimeFormat(undefined, {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  second: "2-digit",
-});
-export const timestamp = (t: number) => clock.format(t * 1000);
+// Keep the always-visible clock a fixed width. Load localized calendar data
+// on demand for history and experiments only.
+const pad = (n: number) => String(n).padStart(2, "0");
+export function timestamp(t: number) {
+  const date = new Date(t * 1000);
+  return [date.getHours(), date.getMinutes(), date.getSeconds()]
+    .map(pad)
+    .join(":");
+}
+let formatter: Intl.DateTimeFormat | undefined;
+export const dateTime = {
+  format(time: number) {
+    formatter ??= new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    return formatter.format(time);
+  },
+};

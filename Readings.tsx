@@ -4,7 +4,7 @@ import { timestamp, type Metric, type Snapshot, type Page } from "./model";
 import { display, label } from "./format";
 
 const hints: Partial<Record<Page, string>> = {
-  live: "Select a kernel reading to see its source, method and sample time.",
+  live: "Select a reading to see its source, method and sample time.",
   battery:
     "Flow is per battery. Charge rate excludes system load. Remaining time assumes a similar workload.",
   compute:
@@ -148,7 +148,17 @@ export function Readings({
     <>
       {page !== "overview" && (
         <>
-          <p className="hint">{hints[page]}</p>
+          <p className="hint">
+            {sample.platform &&
+            sample.platform !== "linux" &&
+            page === "compute"
+              ? "Processor load is measured across all logical CPUs. This platform has no passive GPU sleep provider."
+              : sample.platform &&
+                  sample.platform !== "linux" &&
+                  page === "apps"
+                ? "CPU shares use total machine capacity. Process and disk measurements need two scans. GPU handle inspection is available on Linux."
+                : hints[page]}
+          </p>
           <div className="filters">
             <div className="search">
               <Search size={17} />
@@ -250,8 +260,13 @@ export function Readings({
         </div>
       )}
       {[...groups].map(([name, rows]) => (
-        <div key={name} className="group readings">
-          <h2>{page === "overview" ? "System inventory" : name}</h2>
+        <div
+          key={name}
+          className={
+            "group readings" + (page === "overview" ? " inventory" : "")
+          }
+        >
+          {page !== "overview" && <h2>{name}</h2>}
           {rows.map((m) => (
             <MetricRow key={m.id + "@" + m.source} m={m} />
           ))}

@@ -6,6 +6,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useMemo,
 } from "react";
 import { createRoot } from "react-dom/client";
 import { Channel, invoke } from "@tauri-apps/api/core";
@@ -15,6 +16,7 @@ import {
   Cpu,
   Moon,
   LayoutDashboard,
+  CircleAlert,
   PanelsTopLeft,
   Stethoscope,
   FlaskConical,
@@ -30,6 +32,9 @@ import {
   ArrowLeft,
   RefreshCw,
 } from "lucide-react";
+import mark from "./src-tauri/icons/mark.svg";
+import { issuesFor } from "./issues";
+import { Issues } from "./Issues";
 import { Overview } from "./Overview";
 import { Readings } from "./Readings";
 import { stale } from "./rules";
@@ -48,6 +53,7 @@ const History = lazy(() =>
 
 const screens = {
   overview: ["Overview", LayoutDashboard],
+  issues: ["Issues", CircleAlert],
   live: ["Live monitoring", Activity],
   battery: ["Battery", Battery],
   compute: ["CPU & GPU", Cpu],
@@ -64,8 +70,12 @@ const periods = [5, 10, 30, 60];
 const Sidebar = memo(function Sidebar({
   page,
   navigate,
+  issueCount,
+  hasErrors,
 }: {
   page: Page;
+  issueCount: number;
+  hasErrors: boolean;
   navigate: Navigate;
 }) {
   const [open, toggle] = useState(false);
@@ -80,32 +90,23 @@ const Sidebar = memo(function Sidebar({
       }}
     >
       <div className="brand">
-        <svg
-          width="31"
-          height="31"
-          viewBox="0 0 32 32"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle
-            cx="14"
-            cy="14"
-            r="11"
-            stroke="currentColor"
-            strokeWidth="2.7"
-          />
-          <path
-            d="m22 22 7 7"
-            stroke="currentColor"
-            strokeWidth="3.6"
-            strokeLinecap="round"
-          />
-          <path
-            d="M15.8 5.6 8.3 15h5.1l-1 7.5 7.4-10.3h-5z"
-            fill="currentColor"
-          />
-        </svg>
+        <img width="31" height="31" src={mark} alt="" />
         <span>PowerLens</span>
+        {page !== "issues" && (
+          <button
+            className="quick-issues"
+            aria-label="Open issues"
+            onClick={() => {
+              toggle(false);
+              navigate("issues", {});
+            }}
+          >
+            <CircleAlert size={16} /> Issues
+            {issueCount > 0 && (
+              <b className={hasErrors ? "error-ink" : "warm"}>{issueCount}</b>
+            )}
+          </button>
+        )}
         <button
           ref={menu}
           className="menu"
@@ -123,23 +124,29 @@ const Sidebar = memo(function Sidebar({
           return (
             <button
               key={key}
+              className={"nav-" + key}
               onClick={() => {
                 navigate(key);
                 toggle(false);
               }}
               aria-label={name}
               aria-current={page === key ? "page" : undefined}
-              title={name}
+              title={key === "issues" ? "Issues (" + issueCount + ")" : name}
             >
               <Icon size={18} />
               <span>{name}</span>
+              {key === "issues" && issueCount > 0 && (
+                <b className={hasErrors ? "error-count" : "review-count"}>
+                  {issueCount}
+                </b>
+              )}
             </button>
           );
         })}
       </nav>
-      <footer title="Local only · Read-only">
+      <footer title="Read-only">
         <ShieldCheck size={16} />
-        <span>Local only · Read-only</span>
+        <span>Read-only</span>
       </footer>
     </aside>
   );
@@ -239,15 +246,17 @@ const mainPages = [
   "overview",
 ];
 function App() {
-  const [{ page, term, missing }, go] = useState<Route>({ page: "overview" });
+  const [route, go] = useState<Route>({ page: "overview" });
+  const { page, term, missing, issue } = route;
   const [period, change] = useState(() =>
     periods.includes(+localStorage.period) ? +localStorage.period : 10,
   );
   const [theme, choose] = useState(() =>
-    Object.hasOwn(themes, localStorage.theme) ? localStorage.theme : "system",
+    Object.hasOwn(themes, localStorage.theme) ? localStorage.theme : "dark",
   );
   const heading = useRef<HTMLHeadingElement>(null);
-  const [back, setBack] = useState(false);
+  const [trail, setTrail] = useState<Route[]>([]);
+  const back = trail.at(-1);
   const { sample, error, reset, reconnect } = useSamples(page, period);
   const { time } = sample;
   useEffect(() => {
@@ -261,30 +270,44 @@ function App() {
     (next, options) => {
       if (next !== page) reset();
       go({ page: next, ...options });
-      setBack(page === "overview" && !!options);
+      setTrail((prev) =>
+        options && page !== next ? [...prev.slice(-2), route] : [],
+      );
       window.scrollTo(0, 0);
       heading.current?.focus({ preventScroll: true });
     },
-    [page, reset],
+    [route, page, reset],
   );
   const alert =
     error ||
     (time && stale(time, Date.now() / 1000)
       ? "The last reading expired. Reconnect to the sampler."
       : "");
+  const issues = useMemo(() => issuesFor(sample, alert), [sample, alert]);
   const label = screens[page][0];
   return (
     <div className="shell">
-      <Sidebar page={page} navigate={navigate} />
+      <Sidebar
+        page={page}
+        navigate={navigate}
+        issueCount={issues.length}
+        hasErrors={issues[0]?.severity === "Error"}
+      />
       <main>
         <header>
           <div className="page-title">
             {back && (
               <button
                 className="back"
-                title="Back to Overview"
-                aria-label="Back to Overview"
-                onClick={() => navigate("overview")}
+                title={"Back to " + screens[back.page][0]}
+                aria-label={"Back to " + screens[back.page][0]}
+                onClick={() => {
+                  setTrail((prev) => prev.slice(0, -1));
+                  reset();
+                  go(back);
+                  window.scrollTo(0, 0);
+                  heading.current?.focus({ preventScroll: true });
+                }}
               >
                 <ArrowLeft size={19} />
               </button>
@@ -315,7 +338,7 @@ function App() {
             {page !== "settings" && <Interval {...{ period, change }} />}
           </div>
         </header>
-        {alert && (
+        {alert && page !== "issues" && (
           <div className="notice" role="alert">
             <span>{alert}</span>
             <button onClick={reconnect}>
@@ -325,7 +348,14 @@ function App() {
           </div>
         )}
         {page === "overview" && !alert && !!time && (
-          <Overview sample={sample} navigate={navigate} />
+          <Overview sample={sample} navigate={navigate} issues={issues} />
+        )}
+        {page === "issues" && (!!time || !!alert) && (
+          <Issues
+            {...{ issues, navigate, reconnect }}
+            initialId={issue}
+            missing={sample.missing}
+          />
         )}
         {page === "settings" && (
           <section className="settings">

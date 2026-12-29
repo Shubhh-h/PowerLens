@@ -4,20 +4,32 @@ use powerlens::{Monitor, Profile};
 use std::{
     fs::{File, OpenOptions, TryLockError},
     io,
-    os::unix::fs::OpenOptionsExt,
     path::Path,
     time::{Duration, Instant},
 };
 
 fn lock_file(dir: &Path, name: &str) -> io::Result<File> {
-    OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(false)
-        .mode(0o600)
-        .custom_flags(libc::O_NOFOLLOW)
-        .open(dir.join(name))
+    let mut options = OpenOptions::new();
+    options.read(true).write(true).create(true).truncate(false);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600).custom_flags(libc::O_NOFOLLOW);
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        // Open the reparse point itself so a link cannot redirect a lock.
+        options.custom_flags(0x0020_0000);
+    }
+    let file = options.open(dir.join(name))?;
+    if !file.metadata()?.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "Invalid lock file",
+        ));
+    }
+    Ok(file)
 }
 
 // The GUI owns a shared lock while running. A recorder releases its exclusive
@@ -67,4 +79,18 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         desktop.unlock()?;
         std::thread::sleep(Duration::from_secs(10).saturating_sub(start.elapsed()));
     }
+}
+
+#[test]
+fn a_desktop_lock_excludes_a_recorder() {
+    let dir = std::env::temp_dir().join(format!("powerlens-recorder-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let guard = desktop_guard(&dir).unwrap();
+    let recorder = lock_file(&dir, "desktop.lock").unwrap();
+    assert!(matches!(recorder.try_lock(), Err(TryLockError::WouldBlock)));
+    drop(guard);
+    recorder.try_lock().unwrap();
+    recorder.unlock().unwrap();
+    drop(recorder);
+    std::fs::remove_dir_all(dir).unwrap();
 }

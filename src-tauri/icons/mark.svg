@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" fill="none">
+  <title>PowerLens</title>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="#FFCF43"/>
+  <g stroke="#191A1C" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="56" cy="56" r="36" stroke-width="10"/>
+    <path d="m83 83 23 23" stroke-width="13"/>
+    <path d="M20 58h20l10-19 12 34 9-18h21" stroke-width="8"/>
+  </g>
+</svg>

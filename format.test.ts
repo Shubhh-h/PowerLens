@@ -55,3 +55,11 @@ test("Linux memory totals use GiB and leave unexpected formats intact", () => {
   expect(display(m)).toBe("15.00 GiB");
   expect(display({ ...m, value: "restricted" })).toBe("restricted");
 });
+
+test("battery estimates use whole minutes and carry to the next hour", () => {
+  const m = { id: "BAT0 · Remaining", value: "0.5900", unit: "h" } as Metric;
+  expect(display(m)).toBe("35 min");
+  expect(display({ ...m, value: "0.004" })).toBe("<1 min");
+  expect(display({ ...m, value: "1.9999" })).toBe("2 h");
+  expect(display({ ...m, value: "2.25" })).toBe("2 h 15 min");
+});

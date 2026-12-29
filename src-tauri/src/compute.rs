@@ -1,5 +1,5 @@
 use crate::{sensor::*, Profile};
-use std::collections::HashMap;
+use std::{collections::HashMap, fmt::Write, io::Read};
 #[derive(Default)]
 pub struct Compute {
     prev: HashMap<String, (u64, u64)>,
@@ -40,21 +40,32 @@ impl Compute {
         {
             let mut fields = line.split_whitespace();
             let key = fields.next().unwrap();
-            let v: Vec<u64> = fields.take(8).filter_map(|x| x.parse().ok()).collect();
-            if v.len() < 5 {
+            let mut counters = [0u64; 8];
+            let mut count = 0;
+            for (dst, field) in counters.iter_mut().zip(fields) {
+                let Ok(value) = field.parse() else { break };
+                *dst = value;
+                count += 1;
+            }
+            if count < 5 {
                 continue;
             }
-            let idle = v[3] + v[4];
+            let idle = counters[3] + counters[4];
             let dt = self.delta(
                 r,
                 &format!("CPU · {key}"),
-                v.iter().sum::<u64>() - idle,
+                counters.iter().sum::<u64>() - idle,
                 idle,
                 "/proc/stat Δ ticks",
             );
             if key == "cpu" {
                 ticks = dt
             }
+        }
+        if profile == Profile::Background {
+            self.graphics(r, "/sys/bus/pci/devices", false);
+            self.tasks.clear();
+            return;
         }
         for k in [
             "scaling_governor",
@@ -97,11 +108,7 @@ impl Compute {
             }
         }
         let nodes = self.graphics(r, "/sys/bus/pci/devices", profile == Profile::Detail);
-        if profile == Profile::Background {
-            self.tasks.clear();
-        } else {
-            self.processes(r, ticks, &nodes, profile == Profile::Detail);
-        }
+        self.processes(r, ticks, &nodes, profile == Profile::Detail);
     }
     fn graphics(&mut self, r: &mut Rows, root: &str, map_handles: bool) -> Vec<(String, String)> {
         let mut nodes = vec![];
@@ -217,14 +224,22 @@ impl Compute {
         let mut current = HashMap::with_capacity(self.tasks.len());
         // The common path only needs CPU time, PID identity and service names.
         // Do not enumerate descriptors or read per-task I/O on the overview.
+        let mut stat = String::with_capacity(1024);
+        let mut path = String::with_capacity(32);
         for entry in std::fs::read_dir("/proc").into_iter().flatten().flatten() {
             let Ok(pid) = entry.file_name().to_string_lossy().parse::<u32>() else {
                 continue;
             };
-            let path = format!("/proc/{pid}");
-            let Ok(stat) = read(&format!("{path}/stat")) else {
+            path.clear();
+            stat.clear();
+            let _ = write!(path, "/proc/{pid}/stat");
+            if std::fs::File::open(&path)
+                .and_then(|mut file| file.read_to_string(&mut stat))
+                .is_err()
+            {
                 continue;
-            };
+            }
+            path.truncate(path.len() - "/stat".len());
             let Some((name, start, cpu)) = task_stat(&stat) else {
                 continue;
             };

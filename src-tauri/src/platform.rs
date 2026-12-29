@@ -1,5 +1,6 @@
 use crate::sensor::*;
-pub fn devices(r: &mut Rows) {
+#[cfg(target_os = "linux")]
+pub fn brightness(r: &mut Rows) {
     for d in files("/sys/class/backlight") {
         let base = format!("/sys/class/backlight/{d}");
         if let Some(v) = number(
@@ -15,6 +16,10 @@ pub fn devices(r: &mut Rows) {
             }
         }
     }
+}
+#[cfg(target_os = "linux")]
+pub fn devices(r: &mut Rows) {
+    brightness(r);
     for d in files("/sys/bus/usb/devices")
         .iter()
         .filter(|d| !d.contains(':'))
@@ -93,6 +98,7 @@ pub fn devices(r: &mut Rows) {
         }
     }
 }
+#[cfg(target_os = "linux")]
 pub fn suspended() -> Option<f64> {
     fn clock(id: i32) -> Option<f64> {
         let mut ts = libc::timespec {
@@ -107,8 +113,24 @@ pub fn suspended() -> Option<f64> {
     }
     Some(clock(libc::CLOCK_BOOTTIME)? - clock(libc::CLOCK_MONOTONIC)?)
 }
+pub(crate) fn battery_snapshot(rows: &Rows) -> Rows {
+    rows.iter()
+        .filter(|m| {
+            m.id.starts_with("Battery ")
+                && ["Status", "capacity", "energy_now"]
+                    .iter()
+                    .any(|key| m.id.ends_with(key))
+        })
+        .cloned()
+        .collect()
+}
 pub fn session(old: &Rows, r: &mut Rows, dt: f64) {
+    #[cfg(target_os = "linux")]
     let source = "Δ (CLOCK_BOOTTIME − CLOCK_MONOTONIC) with adjacent battery samples";
+    #[cfg(target_os = "macos")]
+    let source = "Continuous clock minus awake clock with adjacent battery samples";
+    #[cfg(windows)]
+    let source = "GetTickCount64 minus QueryUnbiasedInterruptTime with adjacent battery samples";
     add(
         r,
         "Sleep · Session duration",
@@ -166,6 +188,7 @@ pub fn session(old: &Rows, r: &mut Rows, dt: f64) {
             }
         }
     }
+    #[cfg(target_os = "linux")]
     raw(
         r,
         "Sleep · Session possible IRQ",

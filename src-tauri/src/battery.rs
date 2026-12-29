@@ -3,7 +3,8 @@ use std::collections::{HashMap, VecDeque};
 #[derive(Default)]
 pub struct Pack {
     status: String,
-    anchor: Option<(u64, f64)>,
+    energy: VecDeque<(u64, f64)>,
+    nominal: bool,
     rates: VecDeque<f64>,
     last_rate: Option<u64>,
 }
@@ -64,6 +65,11 @@ pub fn batteries(root: &str, r: &mut Rows, packs: &mut Packs, t: u64) {
             caps = n("charge_full", "Ah", 1e6, 500.).zip(n("charge_full_design", "Ah", 1e6, 500.));
             method = "charge_full / charge_full_design"
         }
+        let nominal = e.is_none();
+        if nominal != b.nominal {
+            b.energy.clear();
+            b.nominal = nominal;
+        }
         if e.is_none() {
             e = n("charge_now", "Ah", 1e6, 500.)
                 .zip(n("voltage_min_design", "V", 1e6, 100.))
@@ -102,19 +108,35 @@ pub fn batteries(root: &str, r: &mut Rows, packs: &mut Packs, t: u64) {
                     .filter(|(v, i)| *v > 0. && *i > 0.)
                     .map(|(a, b)| (a * b, "voltage_now × current_now", "Calculated"))
             });
+        // Keep the most recent observation at least one minute old. A
+        // single resetting anchor would leave every intermediate scan blank.
+        // Do not bridge a missing input, a clock reset or a long pause.
         if let Some(x) = e {
-            if let Some((start, old)) = b.anchor {
-                let dt = t.saturating_sub(start);
-                if dt >= 60 {
-                    let power = (old - x) * sign * 3600. / dt as f64;
-                    if rate.is_none() && power > 0. && power < 1000. {
-                        rate = Some((power, "Δ energy / elapsed time", "Estimated"))
-                    }
-                    b.anchor = Some((t, x))
-                }
-            } else {
-                b.anchor = Some((t, x))
+            if b.energy
+                .back()
+                .is_some_and(|(last, _)| t < *last || t - last > 125)
+            {
+                b.energy.clear();
+                b.rates.clear();
             }
+            if b.energy.back().is_some_and(|(last, _)| t == *last) {
+                b.energy.pop_back();
+            }
+            b.energy.push_back((t, x));
+            while b.energy.get(1).is_some_and(|(start, _)| t - start >= 60) {
+                b.energy.pop_front();
+            }
+            if let Some(&(start, old)) = b.energy.front() {
+                let dt = t - start;
+                if rate.is_none() && (60..=125).contains(&dt) {
+                    let power = (old - x) * sign * 3600. / dt as f64;
+                    if power > 0. && power < 1000. {
+                        rate = Some((power, "Δ energy / elapsed time", "Estimated"));
+                    }
+                }
+            }
+        } else {
+            b.energy.clear();
         }
         if b.last_rate
             .is_some_and(|start| t.saturating_sub(start) > 125)

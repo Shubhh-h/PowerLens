@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T09:52:45.509229+00:00",
+  "title": "Design System: PowerLens",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Bg",
+        "canonical": "#1b1b1d",
+        "tonalRamp": [
+          "oklch(15% 0.0012 286.1)",
+          "oklch(26% 0.0020 286.1)",
+          "oklch(38% 0.0029 286.1)",
+          "oklch(49% 0.0038 286.1)",
+          "oklch(61% 0.0038 286.1)",
+          "oklch(72% 0.0031 286.1)",
+          "oklch(84% 0.0018 286.1)",
+          "oklch(95% 0.0005 286.1)"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Rail",
+        "canonical": "#141416",
+        "tonalRamp": [
+          "oklch(15% 0.0012 286.0)",
+          "oklch(26% 0.0021 286.0)",
+          "oklch(38% 0.0030 286.0)",
+          "oklch(49% 0.0039 286.0)",
+          "oklch(61% 0.0040 286.0)",
+          "oklch(72% 0.0032 286.0)",
+          "oklch(84% 0.0018 286.0)",
+          "oklch(95% 0.0006 286.0)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#232325",
+        "tonalRamp": [
+          "oklch(15% 0.0011 286.2)",
+          "oklch(26% 0.0019 286.2)",
+          "oklch(38% 0.0028 286.2)",
+          "oklch(49% 0.0036 286.2)",
+          "oklch(61% 0.0037 286.2)",
+          "oklch(72% 0.0030 286.2)",
+          "oklch(84% 0.0017 286.2)",
+          "oklch(95% 0.0005 286.2)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#2a2a2d",
+        "tonalRamp": [
+          "oklch(15% 0.0016 286.1)",
+          "oklch(26% 0.0028 286.1)",
+          "oklch(38% 0.0041 286.1)",
+          "oklch(49% 0.0053 286.1)",
+          "oklch(61% 0.0054 286.1)",
+          "oklch(72% 0.0043 286.1)",
+          "oklch(84% 0.0025 286.1)",
+          "oklch(95% 0.0008 286.1)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#f6f6f5",
+        "tonalRamp": [
+          "oklch(15% 0.0004 106.5)",
+          "oklch(26% 0.0007 106.5)",
+          "oklch(38% 0.0010 106.5)",
+          "oklch(49% 0.0013 106.5)",
+          "oklch(61% 0.0013 106.5)",
+          "oklch(72% 0.0011 106.5)",
+          "oklch(84% 0.0006 106.5)",
+          "oklch(95% 0.0002 106.5)"
+        ]
+      },
+      "trace": {
+        "role": "neutral",
+        "displayName": "Trace",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 33.7)",
+          "oklch(26% 0.0000 33.7)",
+          "oklch(38% 0.0000 33.7)",
+          "oklch(49% 0.0000 33.7)",
+          "oklch(61% 0.0000 33.7)",
+          "oklch(72% 0.0000 33.7)",
+          "oklch(84% 0.0000 33.7)",
+          "oklch(95% 0.0000 33.7)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#b1b1b6",
+        "tonalRamp": [
+          "oklch(15% 0.0021 286.3)",
+          "oklch(26% 0.0037 286.3)",
+          "oklch(38% 0.0054 286.3)",
+          "oklch(49% 0.0069 286.3)",
+          "oklch(61% 0.0071 286.3)",
+          "oklch(72% 0.0056 286.3)",
+          "oklch(84% 0.0032 286.3)",
+          "oklch(95% 0.0010 286.3)"
+        ]
+      },
+      "quiet": {
+        "role": "neutral",
+        "displayName": "Quiet",
+        "canonical": "#a4a4aa",
+        "tonalRamp": [
+          "oklch(15% 0.0026 286.2)",
+          "oklch(26% 0.0045 286.2)",
+          "oklch(38% 0.0065 286.2)",
+          "oklch(49% 0.0084 286.2)",
+          "oklch(61% 0.0086 286.2)",
+          "oklch(72% 0.0069 286.2)",
+          "oklch(84% 0.0039 286.2)",
+          "oklch(95% 0.0012 286.2)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#38383b",
+        "tonalRamp": [
+          "oklch(15% 0.0016 286.1)",
+          "oklch(26% 0.0027 286.1)",
+          "oklch(38% 0.0039 286.1)",
+          "oklch(49% 0.0051 286.1)",
+          "oklch(61% 0.0052 286.1)",
+          "oklch(72% 0.0041 286.1)",
+          "oklch(84% 0.0024 286.1)",
+          "oklch(95% 0.0007 286.1)"
+        ]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control",
+        "canonical": "#47474b",
+        "tonalRamp": [
+          "oklch(15% 0.0020 286.1)",
+          "oklch(26% 0.0035 286.1)",
+          "oklch(38% 0.0050 286.1)",
+          "oklch(49% 0.0065 286.1)",
+          "oklch(61% 0.0066 286.1)",
+          "oklch(72% 0.0053 286.1)",
+          "oklch(84% 0.0030 286.1)",
+          "oklch(95% 0.0009 286.1)"
+        ]
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "Track",
+        "canonical": "#464648",
+        "tonalRamp": [
+          "oklch(15% 0.0010 286.3)",
+          "oklch(26% 0.0017 286.3)",
+          "oklch(38% 0.0025 286.3)",
+          "oklch(49% 0.0033 286.3)",
+          "oklch(61% 0.0033 286.3)",
+          "oklch(72% 0.0027 286.3)",
+          "oklch(84% 0.0015 286.3)",
+          "oklch(95% 0.0005 286.3)"
+        ]
+      },
+      "yellow": {
+        "role": "primary",
+        "displayName": "Yellow",
+        "canonical": "#ffcf43",
+        "tonalRamp": [
+          "oklch(15% 0.0474 89.1)",
+          "oklch(26% 0.0822 89.1)",
+          "oklch(38% 0.1201 89.1)",
+          "oklch(49% 0.1549 89.1)",
+          "oklch(61% 0.1580 89.1)",
+          "oklch(72% 0.1264 89.1)",
+          "oklch(84% 0.0722 89.1)",
+          "oklch(95% 0.0226 89.1)"
+        ]
+      },
+      "action-text": {
+        "role": "primary",
+        "displayName": "Action Text",
+        "canonical": "#211c0e",
+        "tonalRamp": [
+          "oklch(15% 0.0077 90.6)",
+          "oklch(26% 0.0134 90.6)",
+          "oklch(38% 0.0196 90.6)",
+          "oklch(49% 0.0253 90.6)",
+          "oklch(61% 0.0258 90.6)",
+          "oklch(72% 0.0206 90.6)",
+          "oklch(84% 0.0118 90.6)",
+          "oklch(95% 0.0037 90.6)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent",
+        "canonical": "#ffcf43",
+        "tonalRamp": [
+          "oklch(15% 0.0474 89.1)",
+          "oklch(26% 0.0822 89.1)",
+          "oklch(38% 0.1201 89.1)",
+          "oklch(49% 0.1549 89.1)",
+          "oklch(61% 0.1580 89.1)",
+          "oklch(72% 0.1264 89.1)",
+          "oklch(84% 0.0722 89.1)",
+          "oklch(95% 0.0226 89.1)"
+        ]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Amber",
+        "canonical": "#ffb568",
+        "tonalRamp": [
+          "oklch(15% 0.0382 65.6)",
+          "oklch(26% 0.0662 65.6)",
+          "oklch(38% 0.0967 65.6)",
+          "oklch(49% 0.1247 65.6)",
+          "oklch(61% 0.1272 65.6)",
+          "oklch(72% 0.1018 65.6)",
+          "oklch(84% 0.0582 65.6)",
+          "oklch(95% 0.0182 65.6)"
+        ]
+      },
+      "error": {
+        "role": "secondary",
+        "displayName": "Error",
+        "canonical": "#ff8981",
+        "tonalRamp": [
+          "oklch(15% 0.0433 25.1)",
+          "oklch(26% 0.0751 25.1)",
+          "oklch(38% 0.1098 25.1)",
+          "oklch(49% 0.1415 25.1)",
+          "oklch(61% 0.1444 25.1)",
+          "oklch(72% 0.1155 25.1)",
+          "oklch(84% 0.0660 25.1)",
+          "oklch(95% 0.0206 25.1)"
+        ]
+      },
+      "hover": {
+        "role": "neutral",
+        "displayName": "Hover",
+        "canonical": "#2d2d30",
+        "tonalRamp": [
+          "oklch(15% 0.0016 286.1)",
+          "oklch(26% 0.0028 286.1)",
+          "oklch(38% 0.0041 286.1)",
+          "oklch(49% 0.0053 286.1)",
+          "oklch(61% 0.0054 286.1)",
+          "oklch(72% 0.0043 286.1)",
+          "oklch(84% 0.0025 286.1)",
+          "oklch(95% 0.0008 286.1)"
+        ]
+      },
+      "yellow-hover": {
+        "role": "primary",
+        "displayName": "Yellow Hover",
+        "canonical": "#ffdc75",
+        "tonalRamp": [
+          "oklch(15% 0.0385 91.0)",
+          "oklch(26% 0.0667 91.0)",
+          "oklch(38% 0.0975 91.0)",
+          "oklch(49% 0.1257 91.0)",
+          "oklch(61% 0.1283 91.0)",
+          "oklch(72% 0.1026 91.0)",
+          "oklch(84% 0.0586 91.0)",
+          "oklch(95% 0.0183 91.0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "Meter and processor values"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Page heading"
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Section headings"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Explanations and readings"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions and axes"
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "inspect",
+        "value": "155ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Evidence entry when motion is enabled."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1320px"
+      },
+      {
+        "name": "compact",
+        "value": "1010px"
+      },
+      {
+        "name": "icons",
+        "value": "899px"
+      },
+      {
+        "name": "stack-inspector",
+        "value": "760px"
+      },
+      {
+        "name": "menu",
+        "value": "680px"
+      },
+      {
+        "name": "narrow",
+        "value": "405px"
+      },
+      {
+        "name": "small",
+        "value": "374px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "primary",
+      "description": "Primary action in a tool or detail view.",
+      "html": "<button class=\"ds-primary\">Inspect battery</button>",
+      "css": ".ds-primary{box-sizing:border-box;font:550 1rem/1.35 Instrument Sans, system-ui, sans-serif;font-variant-numeric:tabular-nums;background:var(--yellow,#ffcf43);color:var(--action-text,#211c0e);border-radius:7px;padding:7px 12px;}.ds-primary{cursor:pointer;min-height:34px;border:1px solid transparent;font-weight:630}.ds-primary:hover:enabled,.ds-primary:active:enabled{background:#ffdc75}.ds-primary:disabled{opacity:.55;cursor:default}@media(prefers-reduced-motion:no-preference){.ds-primary:active:enabled{transform:translateY(1px)}}.ds-primary:focus-visible{outline:2px solid var(--accent,#ffcf43);outline-offset:3px}"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "refersTo": "secondary",
+      "description": "Secondary action in a tool or detail view.",
+      "html": "<button class=\"ds-secondary\">Export</button>",
+      "css": ".ds-secondary{box-sizing:border-box;font:550 1rem/1.35 Instrument Sans, system-ui, sans-serif;font-variant-numeric:tabular-nums;background:var(--surface,#2a2a2d);color:var(--ink,#f6f6f5);border-radius:7px;padding:7px 12px;}.ds-secondary{cursor:pointer;min-height:34px;border:1px solid var(--control,#47474b);font-weight:550}.ds-secondary:hover:enabled,.ds-secondary:active:enabled{background:var(--hover,#2d2d30)}.ds-secondary:disabled{opacity:.55;cursor:default}.ds-secondary:focus-visible{outline:2px solid var(--accent,#ffcf43);outline-offset:3px}"
+    },
+    {
+      "name": "Destructive action",
+      "kind": "button",
+      "refersTo": "danger",
+      "description": "Destructive action in a tool or detail view.",
+      "html": "<button class=\"ds-danger\">Clear runs</button>",
+      "css": ".ds-danger{box-sizing:border-box;font:550 1rem/1.35 Instrument Sans, system-ui, sans-serif;font-variant-numeric:tabular-nums;background:var(--surface,#2a2a2d);color:var(--error,#ff8981);border-radius:7px;padding:7px 12px;}.ds-danger{cursor:pointer;min-height:34px;border:1px solid var(--error,#ff8981);font-weight:550}.ds-danger:hover:enabled,.ds-danger:active:enabled{background:var(--hover,#2d2d30)}.ds-danger:disabled{opacity:.55;cursor:default}.ds-danger:focus-visible{outline:2px solid var(--accent,#ffcf43);outline-offset:3px}"
+    },
+    {
+      "name": "Current destination",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Current view in the rail.",
+      "html": "<button class=\"ds-navigation\" aria-current=\"page\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z\"/></svg>Overview</button>",
+      "css": ".ds-navigation{box-sizing:border-box;font:550 1rem/1.35 Instrument Sans, system-ui, sans-serif;font-variant-numeric:tabular-nums;background:var(--yellow,#ffcf43);color:var(--action-text,#211c0e);border-radius:7px;padding:10px 12px;}.ds-navigation{display:flex;align-items:center;gap:12px;min-height:40px;font-weight:635;border:none;cursor:pointer}.ds-navigation:hover,.ds-navigation:active{background:var(--yellow,#ffcf43)}.ds-navigation:focus-visible{outline:2px solid var(--accent,#ffcf43);outline-offset:3px}"
+    },
+    {
+      "name": "Selected issue filter",
+      "kind": "chip",
+      "refersTo": "filter",
+      "description": "Severity selection in the segmented control.",
+      "html": "<button class=\"ds-filter\" aria-pressed=\"true\">All 3</button>",
+      "css": ".ds-filter{box-sizing:border-box;font:550 1rem/1.35 Instrument Sans, system-ui, sans-serif;font-variant-numeric:tabular-nums;background:var(--yellow,#ffcf43);color:var(--action-text,#211c0e);border-radius:7px;padding:7px 13px;}.ds-filter{font-size:.923rem;font-weight:630;min-height:31px;border:0;cursor:pointer}.ds-filter:hover,.ds-filter:active{background:#ffdc75}.ds-filter:focus-visible{outline:2px solid var(--accent,#ffcf43);outline-offset:3px}"
+    },
+    {
+      "name": "Selector",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Choose an available value.",
+      "html": "<select class=\"ds-select\" aria-label=\"Theme\"><option>Dark</option><option>Light</option><option>System</option></select>",
+      "css": ".ds-select{box-sizing:border-box;font:550 1rem/1.35 Instrument Sans, system-ui, sans-serif;font-variant-numeric:tabular-nums;background:var(--surface,#2a2a2d);color:var(--ink,#f6f6f5);border-radius:7px;padding:7px 12px;}.ds-select{min-height:34px;border:1px solid var(--control,#47474b);cursor:pointer}.ds-select:hover,.ds-select:active{background:var(--hover,#2d2d30)}.ds-select:disabled{opacity:.55}.ds-select:focus-visible{outline:2px solid var(--accent,#ffcf43);outline-offset:3px}"
+    },
+    {
+      "name": "Issue evidence",
+      "kind": "card",
+      "refersTo": "evidence",
+      "description": "Details of the selected finding.",
+      "html": "<article class=\"ds-evidence\"><h2>Instant power unavailable</h2><p>The battery driver did not supply an instantaneous reading.</p></article>",
+      "css": ".ds-evidence{box-sizing:border-box;font:550 1rem/1.35 Instrument Sans, system-ui, sans-serif;font-variant-numeric:tabular-nums;background:var(--panel,#232325);color:var(--ink,#f6f6f5);border-radius:12px;padding:clamp(18px, 2.5vw, 32px);}.ds-evidence{font-weight:400;line-height:1.45}.ds-evidence h2{margin:0;font:625 1.19rem/1.36 Instrument Sans, system-ui, sans-serif;letter-spacing:-.018em}.ds-evidence p{max-width:72ch;margin-bottom:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Battery Instrument",
+    "overview": "PowerLens puts charge and processor activity in one divided instrument. Large figures give the current reading. A white trace and quiet time labels show how the load changed.\n\nThe Issues inspector keeps the selected finding beside its evidence. Yellow marks the next action, while severity has its own icon, label and color.",
+    "keyCharacteristics": [
+      "Charcoal surfaces divided by hairlines",
+      "Tabular readings with smaller units",
+      "White traces and warm yellow selections",
+      "A dedicated evidence panel for findings"
+    ],
+    "rules": [
+      {
+        "name": "The Trace Rule",
+        "body": "Use white for measured traces in dark mode and dark ink in light mode. Keep pointers visually distinct from the series.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep the 2px focus outline visible around keyboard targets.",
+      "Do pair severity color with an icon and a written label.",
+      "Do keep time labels and units close to the readings they describe."
+    ],
+    "donts": [
+      "Don't draw a missing measurement as a measured zero.",
+      "Don't use yellow selection fills to signal errors.",
+      "Don't add shadows to separate adjacent readings."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "941b1dcfe5a0c22458f8b830a22c156b3c552dee030513ac48753c3c5966564c"
+  }
+}

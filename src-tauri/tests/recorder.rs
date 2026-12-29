@@ -1,3 +1,4 @@
+#![cfg(target_os = "linux")]
 //! A private, disposable profile exercises the binary without a display
 //! server and makes it impossible for a test to write the user's database.
 use std::{fs, process::Command};

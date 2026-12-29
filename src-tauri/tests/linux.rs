@@ -1,3 +1,4 @@
+#![cfg(target_os = "linux")]
 use powerlens::{battery::*, Monitor};
 #[test]
 fn machine() {
@@ -46,8 +47,19 @@ fn packs() {
     assert!(sample(61)
         .iter()
         .any(|x| x.status == "Estimated" && x.unit == "W"));
+    assert!(sample(62)
+        .iter()
+        .any(|x| x.id == "Battery A · Flow" && x.status == "Estimated"));
+    std::fs::write(dir.join("A/status"), "Charging").unwrap();
+    assert!(!sample(63)
+        .iter()
+        .any(|x| x.id == "Battery A · Flow" && x.value.is_some()));
+    std::fs::write(dir.join("A/energy_now"), "31000000").unwrap();
+    assert!(!sample(250)
+        .iter()
+        .any(|x| x.id == "Battery A · Flow" && x.value.is_some()));
     std::fs::remove_dir_all(&dir).unwrap();
-    assert!(sample(62).is_empty())
+    assert!(sample(251).is_empty())
 }
 
 #[test]

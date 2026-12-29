@@ -172,12 +172,28 @@ try {
     assert.equal(await slider.locator(".readout").count(), 0);
   }
   await probe("Inspect CPU samples");
+  const cpuProbe = page.getByRole("slider", { name: "Inspect CPU samples" });
+  await cpuProbe.press("Home");
+  assert.equal(await page.locator(".device .past-share").textContent(), "—");
+  await cpuProbe.press("ArrowRight");
+  assert.equal(await page.locator(".device .past-share").textContent(), "0%");
+  await cpuProbe.press("Escape");
+  assert.equal(await page.locator(".past-share").count(), 0);
   await page.locator(".device summary").click();
   await button("View readings").click();
   const search = page.getByLabel("Filter readings");
   assert.match(await search.inputValue(), /GPU NVIDIA/);
   await button("Back to Overview").click();
-  await page.locator(".diagnostics .heading button").click();
+  await page.locator(".diagnostics .issue-row").first().click();
+  await page.locator(".evidence").waitFor();
+  await button("Inspect battery").click();
+  assert.equal(await search.inputValue(), "Battery BAT1");
+  await button("Back to Issues").click();
+  await button("Errors 0").click();
+  await page.getByText("No current errors").waitFor();
+  await button("All 1").click();
+  await button("Back to Overview").click();
+  await page.locator(".system-heading button").click();
   assert.equal(
     await button("Missing (1)").getAttribute("aria-pressed"),
     "true",
@@ -274,6 +290,7 @@ try {
   );
   const screens = [
     "Overview",
+    "Issues",
     "Live monitoring",
     "Battery",
     "CPU & GPU",

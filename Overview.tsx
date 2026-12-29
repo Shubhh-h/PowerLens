@@ -1,29 +1,101 @@
+import { memo, useState, useMemo } from "react";
 import {
   ArrowRight,
-  BatteryCharging,
   BatteryMedium,
   ChevronRight,
   Cpu,
   Gpu,
   Moon,
-  Stethoscope,
   Thermometer,
-  TriangleAlert,
   CircleHelp,
   Zap,
-  Check,
+  Plug,
+  Unplug,
 } from "lucide-react";
-import { diagnose } from "./rules";
-import { display, label } from "./format";
+import { timestamp } from "./model";
+import { display } from "./format";
 import { Trend, usePlot } from "./Trend";
 import { spanSeconds, gpuIntervals, type Frame } from "./timeline";
 import type { Metric, Snapshot, Navigate } from "./model";
+import { DoctorLink, IssueSummary } from "./Issues";
+import type { Issue } from "./issues";
 
 type Panel = { rows: Metric[]; navigate: Navigate };
-function siblings(rows: Metric[], m: Metric | undefined) {
+function siblings(rows: Metric[], m?: Metric) {
   const device = m?.id.split(" · ")[0];
   return (key: string) => rows.find((row) => row.id === device + " · " + key);
 }
+
+// One calibrated scale. The cursor is continuous, while the etched ticks are
+// drawn as two compact paths, so the instrument stays still between scans.
+const gaugeAngle = (value: number) => ((-111 + value * 2.22) * Math.PI) / 180;
+function coordinate(angle: number, r: number) {
+  return (
+    (112 + r * Math.sin(angle)).toFixed(2) +
+    " " +
+    (108 - r * Math.cos(angle)).toFixed(2)
+  );
+}
+const scale = Array.from({ length: 51 }, (_, i) => {
+  const angle = gaugeAngle(i * 2);
+  return (
+    "M" + coordinate(angle, 98) + "L" + coordinate(angle, i % 5 === 0 ? 78 : 84)
+  );
+});
+const Gauge = memo(function Gauge({
+  value,
+  state,
+}: {
+  value?: number;
+  state: string;
+}) {
+  const level = value == null ? undefined : Math.min(Math.max(value, 0), 100);
+  const n = level == null || level === 0 ? 0 : 1 + Math.floor(level / 2);
+  const Icon =
+    state === "Charging" ? Zap : state === "Discharging" ? Unplug : Plug;
+  return (
+    <div className="meter">
+      <svg viewBox="0 0 224 154" fill="none" aria-hidden="true">
+        <path
+          d={scale.slice(n).join("")}
+          stroke="var(--track)"
+          strokeWidth="3.1"
+        />
+        {n > 0 && (
+          <path
+            d={scale.slice(0, n).join("")}
+            stroke="var(--trace)"
+            strokeWidth="3.1"
+          />
+        )}
+        {level != null && (
+          <path
+            d="M112 4V35"
+            stroke="var(--accent)"
+            strokeWidth="4"
+            strokeLinecap="round"
+            transform={"rotate(" + (-111 + level * 2.22) + " 112 108)"}
+          />
+        )}
+      </svg>
+      <div className="meter-value">
+        {level != null ? (
+          <strong>
+            {+level.toFixed(1)}
+            <span>%</span>
+          </strong>
+        ) : (
+          <strong>—</strong>
+        )}
+        <span>
+          <Icon size={15} />
+          {state}
+        </span>
+      </div>
+    </div>
+  );
+});
+
 function Pack({ rows, pack, navigate }: Panel & { pack?: Metric }) {
   const get = siblings(rows, pack);
   const charge = get("capacity"),
@@ -33,72 +105,66 @@ function Pack({ rows, pack, navigate }: Panel & { pack?: Metric }) {
     full = get("energy_full"),
     remaining = get("Remaining");
   const id = pack?.id.split(" · ")[0];
-  const charging = pack?.value === "Charging",
-    using = pack?.value === "Discharging";
-  const Icon = charging ? BatteryCharging : BatteryMedium;
+  const online = rows.some(
+    (m) =>
+      m.id.startsWith("AC ") &&
+      m.id.endsWith(" online") &&
+      Number(m.value) === 1,
+  );
+  const state = pack?.value ?? pack?.status ?? "Unavailable";
+  const charging = state === "Charging",
+    using = state === "Discharging";
   return (
     <div className="pack">
       <button className="instrument" onClick={() => navigate("battery", {})}>
-        <Icon size={21} />
-        Battery<small>{id?.replace(/^Battery /, "")}</small>
+        <BatteryMedium size={20} />
+        Battery
+        {id && <small>{id.replace(/^Battery /, "")}</small>}
         <ChevronRight size={16} />
       </button>
       {!pack ? (
-        <p>No battery detected. Check the Battery view for AC readings.</p>
+        <div className="mains">
+          <Plug size={36} />
+          <h2>{online ? "On AC power" : "Battery unavailable"}</h2>
+          <p>No battery reported. Check the Battery view for power sources.</p>
+        </div>
       ) : (
         <>
-          <div className="value">
-            <strong>
-              {charge?.value != null ? (
-                <>
-                  {+charge.value}
-                  <span>%</span>
-                </>
-              ) : (
-                "—"
-              )}
-            </strong>
-            <span className={charging ? "charging" : ""}>
-              {charging && <Zap size={15} />}
-              {pack.value ?? pack.status}
-            </span>
-          </div>
-          {charge?.value != null ? (
-            <div className="gauge" aria-hidden="true">
-              <div
-                style={{
-                  width: Math.max(0, Math.min(+charge.value, 100)) + "%",
-                }}
-              />
-            </div>
-          ) : (
-            <small>Charge unavailable</small>
-          )}
-          <div className="energy">
-            <span>
-              {energy?.value != null
-                ? display(energy) +
-                  (full?.value != null ? " of " + display(full) : " stored")
-                : "Stored energy unavailable"}
-            </span>
+          <Gauge
+            value={charge?.value != null ? +charge.value : undefined}
+            state={state}
+          />
+          <p className="energy">
+            {energy?.value != null
+              ? display(energy) +
+                (full?.value != null ? " of " + display(full) : " stored")
+              : "Stored energy unavailable"}
             {remaining?.value != null && (
               <span title="Estimated at a similar workload">
-                ~{display(remaining)} left
+                {" "}
+                · ~{display(remaining)} left
               </span>
             )}
-          </div>
-          <dl>
+          </p>
+          <dl className="pack-values">
             <div>
               <dt>Health</dt>
-              <dd>{display(health)}</dd>
+              <dd
+                className={
+                  health?.value != null && +health.value < 80 ? "warm" : ""
+                }
+              >
+                {display(health)}
+              </dd>
             </div>
             <div>
               <dt>{using ? "Discharge" : charging ? "Charge rate" : "Flow"}</dt>
               <dd>
                 {flow?.value != null ? (
-                  <>
-                    {display(flow)} <small>{flow.status}</small>
-                  </>
+                  <span title={flow.status + " · " + flow.source}>
+                    {display(flow)}
+                    <small className="flow-kind">{flow.status}</small>
+                  </span>
                 ) : flow ? (
                   <button
                     className="text-link"
@@ -106,11 +172,15 @@ function Pack({ rows, pack, navigate }: Panel & { pack?: Metric }) {
                       navigate("doctor", { missing: true, term: id })
                     }
                   >
-                    Unavailable
+                    {flow.source.includes("≥60") && energy?.value != null
+                      ? "Estimating…"
+                      : "Unavailable"}{" "}
                     <CircleHelp size={14} />
                   </button>
                 ) : (
-                  "—"
+                  <span title="No charging or discharging rate reported">
+                    —
+                  </span>
                 )}
               </dd>
             </div>
@@ -120,32 +190,48 @@ function Pack({ rows, pack, navigate }: Panel & { pack?: Metric }) {
     </div>
   );
 }
-
 function Processor({
   sample,
   navigate,
   frames,
+  onInspect,
 }: {
+  onInspect: (time?: number) => void;
   sample: Snapshot;
   navigate: Navigate;
   frames: Frame[];
 }) {
   const { time, rows } = sample;
   const cpu = rows.find((m) => m.id === "CPU · cpu");
-  const heat = rows.find(
-    (m) =>
-      m.unit === "°C" &&
-      m.value != null &&
-      /Package id|Tctl|Tdie|x86_pkg_temp|cpu_thermal/.test(m.id),
+  const thermal = rows.filter(
+    (m) => m.id.startsWith("Thermal ") && m.unit === "°C" && m.value != null,
   );
+  const heat =
+    thermal.find((m) =>
+      /Package id|Tctl|Tdie|x86_pkg_temp|cpu_thermal/.test(m.id),
+    ) ?? thermal[0];
   return (
     <div className="processor">
-      <button className="instrument" onClick={() => navigate("compute", {})}>
-        <Cpu size={19} />
-        Processor load
-        <ChevronRight size={16} />
-      </button>
-      <div className="value">
+      <div className="heading">
+        <button className="instrument" onClick={() => navigate("compute", {})}>
+          <Cpu size={18} />
+          Processor load
+          <ChevronRight size={16} />
+        </button>
+        {heat && (
+          <button
+            className={
+              "temperature " + (Number(heat.value) >= 90 ? "warm" : "")
+            }
+            title={heat.id}
+            onClick={() => navigate("compute", { term: "Thermal" })}
+          >
+            <Thermometer size={16} />
+            {display(heat)}
+          </button>
+        )}
+      </div>
+      <div className="load-heading">
         <strong title={display(cpu)}>
           {cpu?.value != null ? (
             <>
@@ -156,65 +242,70 @@ function Processor({
             "—"
           )}
         </strong>
-        {heat ? (
-          <span
-            title={heat.id}
-            className={Number(heat.value) >= 90 ? "warm" : ""}
-          >
-            <Thermometer size={16} />
-            {display(heat)}
-          </span>
-        ) : (
-          <span>All logical CPUs</span>
-        )}
+        <span>
+          {cpu?.value == null
+            ? "Waiting for two samples"
+            : "Across all logical CPUs"}
+        </span>
       </div>
-      <Trend frames={frames} time={time} />
+      <Trend frames={frames} time={time} onInspect={onInspect} />
     </div>
   );
 }
-
 function GraphicsDevice({
   rows,
   m,
   navigate,
   frames,
-}: Panel & { m: Metric; frames: Frame[] }) {
+  at,
+}: Panel & { m: Metric; frames: Frame[]; at?: number }) {
   const name = m.id.split(" · ")[0],
     [, vendor, address] = name.split(" ");
   const get = siblings(rows, m);
   const share = get("Active share"),
     driver = get("Driver");
   const span = spanSeconds(frames);
-  const spans = gpuIntervals(frames, name);
-  const end = frames.at(-1)?.time ?? 0;
-  const recorded = spans.filter((p) => p.share > 0).length;
-  // Draw only observed intervals. The height is the active share, never
-  // inferred GPU utilization. Suspended intervals use a separate baseline.
-  let busy = "",
-    idle = "";
-  for (const s of spans) {
-    const x = 600 - ((end - s.start) * 600) / span,
-      width = ((600 * (s.end - s.start)) / span) * 0.86;
-    const h = 3 + (17 * s.share) / 100;
-    const bar =
-      "M" +
-      x.toFixed(2) +
-      " 22h" +
-      width.toFixed(2) +
-      "v-" +
-      h.toFixed(2) +
-      "h-" +
-      width.toFixed(2) +
-      "Z";
-    if (s.share > 0) busy += bar;
-    else idle += bar;
-  }
-  const message = spans.length
-    ? recorded +
-      " of " +
-      spans.length +
-      " measured intervals included active time."
-    : "Waiting for two consecutive counter readings.";
+  const { spans, end, busy, idle, message } = useMemo(() => {
+    const spans = gpuIntervals(frames, name);
+    const end = frames.at(-1)?.time ?? 0;
+    const recorded = spans.filter((p) => p.share > 0).length;
+    // Draw only observed intervals. The height is the active share, never
+    // inferred GPU utilization. Suspended intervals use a separate baseline.
+    let busy = "",
+      idle = "";
+    for (const s of spans) {
+      const x = 600 - ((end - s.start) * 600) / span,
+        width = Math.max(
+          0.35,
+          (600 * (s.end - s.start)) / span -
+            Math.min(2.4, ((600 * (s.end - s.start)) / span) * 0.28),
+        );
+      const h = 3 + (16 * s.share) / 100;
+      const bar =
+        "M" +
+        x.toFixed(2) +
+        " 22h" +
+        width.toFixed(2) +
+        "v-" +
+        h.toFixed(2) +
+        "h-" +
+        width.toFixed(2) +
+        "Z";
+      if (s.share > 0) busy += bar;
+      else idle += bar;
+    }
+    const message = spans.length
+      ? recorded +
+        " of " +
+        spans.length +
+        " measured intervals included active time."
+      : "Waiting for two consecutive counter readings.";
+    return { spans, end, busy, idle, message };
+  }, [frames, name, span]);
+  const selected = at == null ? undefined : spans.find((s) => s.end === at);
+  const selectedLabel = selected
+    ? Number(selected.share.toFixed(2)) + "%"
+    : "—";
   return (
     <details className="device">
       <summary className="device-row">
@@ -234,6 +325,7 @@ function GraphicsDevice({
           {display(m)}
         </span>
         <span className="residency" title={message}>
+          {!spans.length && <span className="caption">Collecting…</span>}
           <svg
             viewBox="0 0 600 26"
             role="img"
@@ -241,11 +333,25 @@ function GraphicsDevice({
             preserveAspectRatio="none"
           >
             <path d="M0 21H600" stroke="var(--control)" strokeDasharray="5 6" />
-            <path d={busy} fill="var(--accent)" />
-            <path d={idle} fill="var(--blue)" />
+            <path d={busy} fill="var(--trace)" />
+            <path d={idle} fill="var(--quiet)" />
+            {at != null && (
+              <path
+                d={"M" + (600 - ((end - at) * 600) / span) + " 0V26"}
+                vectorEffect="non-scaling-stroke"
+                stroke="var(--accent)"
+                strokeWidth="2.5"
+              />
+            )}
           </svg>
         </span>
-        <b>{share?.value != null ? display(share) : "—"}</b>
+        {at != null ? (
+          <b className="past-share" title={"Interval ending " + timestamp(at)}>
+            {selectedLabel}
+          </b>
+        ) : (
+          <b>{share?.value != null ? display(share) : "—"}</b>
+        )}
         <ChevronRight size={16} />
       </summary>
       <div className="detail device-detail">
@@ -269,31 +375,46 @@ function GraphicsDevice({
     </details>
   );
 }
-function Graphics({ rows, navigate, frames }: Panel & { frames: Frame[] }) {
+function Graphics({
+  rows,
+  navigate,
+  frames,
+  platform,
+  at,
+}: Panel & { frames: Frame[]; platform: Snapshot["platform"]; at?: number }) {
   const cards = rows.filter(
     (m) => m.id.startsWith("GPU ") && m.id.endsWith("· State"),
   );
   return (
     <div className="group graphics">
       <div className="heading">
-        <h2>Graphics</h2>
+        <h2>Graphics activity</h2>
         <button className="text-link" onClick={() => navigate("compute", {})}>
           CPU &amp; GPU
           <ArrowRight size={15} />
         </button>
       </div>
       {!cards.length ? (
-        <p>No graphics devices detected.</p>
+        <p className="hint">
+          {platform && platform !== "linux"
+            ? "Passive GPU sleep counters are available on Linux only. PowerLens does not query the graphics driver here."
+            : "No graphics devices reported runtime power states."}
+        </p>
       ) : (
         <>
           <div className="device-row columns">
             <span>Device</span>
-            <span>Runtime state</span>
+            <span>State now</span>
             <span>Last {spanSeconds(frames) / 60} min</span>
-            <span title="Time active between scans">Active share</span>
+            <span
+              className={at == null ? "" : "past-share"}
+              title="Time active between scans"
+            >
+              {at != null ? timestamp(at) : "Active share"}
+            </span>
           </div>
           {cards.map((m) => (
-            <GraphicsDevice key={m.id} {...{ rows, m, navigate, frames }} />
+            <GraphicsDevice key={m.id} {...{ rows, m, navigate, frames, at }} />
           ))}
           {rows
             .filter((m) => m.id.endsWith("· Transition") && m.value)
@@ -307,126 +428,30 @@ function Graphics({ rows, navigate, frames }: Panel & { frames: Frame[] }) {
     </div>
   );
 }
-function Diagnostics({
-  sample,
-  navigate,
-}: {
-  sample: Snapshot;
-  navigate: Navigate;
-}) {
-  const { rows, missing } = sample;
-  const findings = diagnose(rows);
-  const thermal = findings
-    .filter((d) => d.metric.unit === "°C")
-    .sort((a, b) => Number(b.metric.value) - Number(a.metric.value));
-  const visible = thermal.length
-    ? [thermal[0], ...findings.filter((d) => d.metric.unit !== "°C")]
-    : findings;
-  return (
-    <div className="group diagnostics">
-      <div className="heading">
-        <h2>Diagnostics</h2>
-        <button
-          className="text-link"
-          onClick={() => navigate("doctor", { missing: missing > 0 })}
-        >
-          <Stethoscope size={16} />
-          {missing
-            ? missing + " missing reading" + (missing === 1 ? "" : "s")
-            : "Sensor Doctor"}
-          <ArrowRight size={15} />
-        </button>
-      </div>
-      {!findings.length && (
-        <p className="no-findings">
-          <Check size={17} /> No findings from the available readings.
-        </p>
-      )}
-      {visible.map((d) => {
-        const m = d.metric,
-          heat = m.unit === "°C",
-          device = m.id.split(" · ")[0],
-          battery = device.startsWith("Battery "),
-          app = device.startsWith("App ");
-        const detail =
-          heat && thermal.length > 1
-            ? thermal.length + " sensors · Peak " + display(m)
-            : device + " · " + label(m.id) + " " + display(m);
-        return (
-          <details key={heat ? "thermal" : m.id}>
-            <summary>
-              <TriangleAlert className="warm" size={18} />
-              <div>
-                <b>{d.title}</b>
-                <small>{detail}</small>
-              </div>
-              <small>{d.confidence} confidence</small>
-              <ChevronRight size={16} />
-            </summary>
-            <div className="detail advice">
-              {heat && thermal.length > 1 && (
-                <div className="measured">
-                  {thermal.map(({ metric }) => (
-                    <div className="key-value" key={metric.id}>
-                      <span>{label(metric.id)}</span>
-                      <b>{display(metric)}</b>
-                    </div>
-                  ))}
-                </div>
-              )}
-              <div>
-                <h3>What to check</h3>
-                <p>
-                  {d.reason} {d.step}
-                </p>
-              </div>
-              <div>
-                <h3>How to verify</h3>
-                <p>
-                  {d.verify} {d.limit}
-                </p>
-              </div>
-              <button
-                className="text-link"
-                onClick={() =>
-                  navigate(battery ? "battery" : app ? "apps" : "compute", {
-                    term: device,
-                  })
-                }
-              >
-                Inspect{" "}
-                {heat
-                  ? "temperatures"
-                  : app
-                    ? "process"
-                    : battery
-                      ? "battery"
-                      : "graphics"}
-                <ArrowRight size={15} />
-              </button>
-            </div>
-          </details>
-        );
-      })}
-    </div>
-  );
-}
+
 export function Overview({
   sample,
   navigate,
+  issues,
 }: {
   sample: Snapshot;
   navigate: Navigate;
+  issues: Issue[];
 }) {
   const { rows } = sample;
   const frames = usePlot(sample);
+  const [cursor, setCursor] = useState<number>();
+  const at =
+    cursor != null && frames.some((f) => f.time === cursor && f.cpu != null)
+      ? cursor
+      : undefined;
   const packs = rows.filter(
     (m) => m.id.startsWith("Battery ") && m.id.endsWith("· Status"),
   );
   return (
     <>
       <section className="instruments" aria-label="Battery and processor">
-        <div>
+        <div className="packs">
           {packs.length ? (
             packs.map((pack) => (
               <Pack key={pack.id} {...{ rows, pack, navigate }} />
@@ -435,17 +460,17 @@ export function Overview({
             <Pack rows={rows} navigate={navigate} />
           )}
         </div>
-        <Processor {...{ sample, navigate, frames }} />
+        <Processor {...{ sample, navigate, frames }} onInspect={setCursor} />
       </section>
-      {!!packs.length && (
-        <p className="caption">
-          {packs.every((x) => x.value === "Discharging")
-            ? "Discharge approximates load only on battery power."
-            : "Battery readings cannot show total system draw while charging or idle."}
-        </p>
-      )}
-      <Graphics {...{ rows, navigate, frames }} />
-      <Diagnostics {...{ sample, navigate }} />
+      <Graphics
+        {...{ rows, navigate, frames, at }}
+        platform={sample.platform}
+      />
+      <IssueSummary {...{ issues, navigate }} />
+      <div className="heading system-heading">
+        <h2>System inventory</h2>
+        <DoctorLink missing={sample.missing} navigate={navigate} />
+      </div>
     </>
   );
 }

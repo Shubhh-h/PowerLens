@@ -77,7 +77,12 @@ pub fn raw(r: &mut Rows, id: &str, p: &str) -> Option<String> {
                 p,
                 state(other.err().unwrap_or(ErrorKind::InvalidData)),
             );
-            r.last_mut().unwrap().error = Some("Check device presence and read access".into());
+            let m = r.last_mut().unwrap();
+            m.error = match m.status.as_str() {
+                "Unsupported" => None,
+                "Permission denied" => Some("This account cannot read the source.".into()),
+                _ => Some("The driver returned no usable reading.".into()),
+            };
             None
         }
     }

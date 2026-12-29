@@ -19,6 +19,7 @@ const labels: Record<string, string> = {
   technology: "Technology",
   wakeup: "Wakeup",
   control: "Power control",
+  "power-profiles-": "Power profiles daemon",
 };
 export function label(id: string) {
   const name = id.split(" · ").slice(1).join(" · ") || id;
@@ -28,9 +29,25 @@ export function label(id: string) {
 }
 export function display(m?: Metric) {
   if (m?.value == null) return m?.status ?? "Unavailable";
+  if (
+    m.id.endsWith(" · Remaining") &&
+    m.unit === "h" &&
+    Number.isFinite(+m.value) &&
+    +m.value >= 0
+  ) {
+    const mins = Math.round(+m.value * 60);
+    if (!mins) return "<1 min";
+    const hours = Math.floor(mins / 60);
+    return [hours && hours + " h", mins % 60 && (mins % 60) + " min"]
+      .filter(Boolean)
+      .join(" ");
+  }
   if (m.id === "System · Memory" && /^\d+\s+kB$/.test(m.value))
     return (parseInt(m.value, 10) / 1048576).toFixed(2) + " GiB";
-  if (m.id.endsWith(" online") && ["0.0000", "1.0000"].includes(m.value))
+  if (
+    m.id.endsWith(" online") &&
+    ["0", "1", "0.0000", "1.0000"].includes(m.value)
+  )
     return Number(m.value) ? "Online" : "Offline";
   const value =
     (m.unit || m.id.endsWith("throttle count")) && Number.isFinite(+m.value)

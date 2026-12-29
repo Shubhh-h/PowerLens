@@ -13,9 +13,9 @@ export const Chart = memo(function Chart({ points }: { points: Point[] }) {
       label: "Processor load",
       unit: "%",
       get: (p: Point) => p.cpu,
-      color: "var(--blue)",
+      color: "var(--trace)",
     },
-    { label: "Discharge", unit: " W", get: watts, color: "var(--accent)" },
+    { label: "Discharge", unit: " W", get: watts, color: "var(--trace)" },
   ];
   return (
     <section className="history-plot">
