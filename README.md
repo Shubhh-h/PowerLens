@@ -1,5 +1,5 @@
 # PowerLens
-PowerLens is an offline desktop app for diagnosing short battery life, heat and graphics devices that stay awake. Start in **Issues**, inspect the reading behind a warning, then test a single change. PowerLens observes your system without changing power settings. This is an unpublished MIT preview.
+PowerLens is an offline desktop app for diagnosing short battery life, heat and graphics devices that stay awake. Start in **Issues**, inspect the reading behind a warning, then test a single change. PowerLens observes your system without changing power settings. Version 0.2.0 is an MIT-licensed preview tested on EndeavourOS with Hyprland.
 
 [Run PowerLens](#run) · [Platform support](#platform-support) · [Performance and NVIDIA checks](docs/benchmark-0.2.0.md) · [Known limitations](PROJECT_STATUS.md)
 
@@ -15,6 +15,21 @@ The CPU plot and graphics strips share a time window that grows from one to ten 
 
 Expand a GPU row for its driver and a count of intervals with active time. Use **View readings** to inspect that device. The missing readings link opens Sensor Doctor. Press `/` to search, filter by group, or use Escape to clear your query.
 
+## Quick start on Linux
+
+For a source build, first check the [build prerequisites](#build-from-checkout). Run these commands as your regular user.
+
+```sh
+git clone https://github.com/Shubhh-h/PowerLens.git
+cd PowerLens
+npm ci
+npm run build
+cargo build --release --locked --manifest-path src-tauri/Cargo.toml
+./src-tauri/target/release/powerlens
+```
+
+The first CPU reading needs two samples. If your battery driver omits instantaneous power, allow at least one minute for a discharge estimate. See [troubleshooting](PROJECT_STATUS.md#local-troubleshooting) for unavailable readings.
+
 ## Platform support
 
 | Platform | Available in 0.2.0 | Verification |
@@ -26,6 +41,8 @@ Expand a GPU row for its driver and a count of intervals with active time. Use *
 On Windows and macOS, GPU runtime state, CPU temperature and backlight telemetry are unsupported. Brightness matching is required for a controlled comparison, so these machines can save runs but cannot establish a matched pair. USB, network and service detail is Linux-specific. Available sensors depend on the hardware and driver.
 
 ## Run
+
+Building from this repository? Start with [Quick start on Linux](#quick-start-on-linux). The following instructions cover separately built local packages.
 
 **Linux** — In the extracted release directory, run `./powerlens` as your normal user on a compatible x86-64 desktop. The native build dynamically links system libraries including WebKitGTK 4.1 and SQLite. For an AppImage on systems without FUSE use an empty directory and run the following.
 
